@@ -14,6 +14,9 @@ export type FontOption = "inter" | "opendyslexic" | "comic-sans" | "arial";
 // Background options
 export type BackgroundOption = "default" | "dark" | "light" | "custom";
 
+// OS type
+export type OSType = "mac" | "windows";
+
 // Process/App types
 export interface Process {
   id: string;
@@ -31,6 +34,10 @@ export interface Process {
 }
 
 interface DesktopContextType {
+  // OS type
+  osType: OSType;
+  setOSType: (os: OSType) => void;
+
   // Accessibility Controls
   zoomFactor: number;
   setZoomFactor: (factor: number) => void;
@@ -55,6 +62,8 @@ interface DesktopContextType {
   updateProcessPosition: (id: string, x: number, y: number) => void;
   updateProcessSize: (id: string, width: number, height: number) => void;
   getNextZIndex: () => number;
+  bringWindowIntoView: (id: string) => void;
+  hasFullscreenWindow: () => boolean;
 
   // Font loading
   loadFont: (font: FontOption) => void;
@@ -67,6 +76,7 @@ interface DesktopProviderProps {
 }
 
 export function DesktopProvider({ children }: DesktopProviderProps) {
+  const [osType, setOSType] = useState<OSType>("mac");
   const [zoomFactor, setZoomFactor] = useState(1);
   const [font, setFont] = useState<FontOption>("inter");
   const [background, setBackground] = useState<BackgroundOption>("default");
@@ -74,7 +84,7 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     "/space-wallpaper.png"
   );
   const [processes, setProcesses] = useState<Process[]>([]);
-  const [nextZIndex, setNextZIndex] = useState(1000);
+  const [nextZIndex, setNextZIndex] = useState(10000);
 
   // Process management functions
   const addProcess = useCallback(
@@ -119,32 +129,39 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     );
   }, []);
 
-  const maximizeProcess = useCallback((id: string) => {
-    setProcesses((prev) =>
-      prev.map((p) => {
-        if (p.id === id) {
-          if (p.isMaximized) {
-            // Restore to default size and position
-            return {
-              ...p,
-              isMaximized: false,
-              size: p.defaultSize,
-              position: p.defaultPosition,
-            };
-          } else {
-            // Maximize to full screen
-            return {
-              ...p,
-              isMaximized: true,
-              size: { width: window.innerWidth, height: window.innerHeight },
-              position: { x: 0, y: 0 },
-            };
+  const maximizeProcess = useCallback(
+    (id: string) => {
+      setProcesses((prev) =>
+        prev.map((p) => {
+          if (p.id === id) {
+            if (p.isMaximized) {
+              // Restore to default size and position
+              return {
+                ...p,
+                isMaximized: false,
+                size: p.defaultSize,
+                position: p.defaultPosition,
+                zIndex: nextZIndex, // Give it a new z-index when restored
+              };
+            } else {
+              // Maximize to full screen with highest z-index
+              return {
+                ...p,
+                isMaximized: true,
+                size: { width: window.innerWidth, height: window.innerHeight },
+                position: { x: 0, y: 0 },
+                zIndex: 100000, // Special z-index for fullscreen windows
+              };
+            }
           }
-        }
-        return p;
-      })
-    );
-  }, []);
+          return p;
+        })
+      );
+      // Increment z-index counter when maximizing/restoring
+      setNextZIndex((prev) => prev + 1);
+    },
+    [nextZIndex]
+  );
 
   const updateProcess = useCallback((id: string, updates: Partial<Process>) => {
     setProcesses((prev) =>
@@ -176,6 +193,50 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     return newZIndex;
   }, [nextZIndex]);
 
+  const bringWindowIntoView = useCallback((id: string) => {
+    setProcesses((prev) =>
+      prev.map((p) => {
+        if (p.id === id) {
+          // Check if window is off-screen and bring it back into view
+          const viewportWidth = window.innerWidth;
+          const viewportHeight = window.innerHeight;
+
+          let newX = p.position.x;
+          let newY = p.position.y;
+
+          // If window is completely off-screen to the right, bring it to the right edge
+          if (p.position.x > viewportWidth) {
+            newX = Math.max(0, viewportWidth - p.size.width);
+          }
+          // If window is completely off-screen to the left, bring it to the left edge
+          else if (p.position.x + p.size.width < 0) {
+            newX = 0;
+          }
+
+          // If window is completely off-screen to the bottom, bring it to the bottom edge
+          if (p.position.y > viewportHeight) {
+            newY = Math.max(0, viewportHeight - p.size.height);
+          }
+          // If window is completely off-screen to the top, bring it to the top edge
+          else if (p.position.y + p.size.height < 0) {
+            newY = 0;
+          }
+
+          // Preserve fullscreen z-index if the window is maximized
+          const newZIndex = p.isMaximized ? 100000 : p.zIndex;
+
+          return { ...p, position: { x: newX, y: newY }, zIndex: newZIndex };
+        }
+        return p;
+      })
+    );
+  }, []);
+
+  // Check if any window is currently fullscreen
+  const hasFullscreenWindow = useCallback(() => {
+    return processes.some((p) => p.isMaximized);
+  }, [processes]);
+
   // Load fonts dynamically
   const loadFont = useCallback((font: FontOption) => {
     const link = document.createElement("link");
@@ -202,6 +263,8 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
   }, []);
 
   const value: DesktopContextType = {
+    osType,
+    setOSType,
     zoomFactor,
     setZoomFactor,
     font,
@@ -221,6 +284,8 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     updateProcessPosition,
     updateProcessSize,
     getNextZIndex,
+    bringWindowIntoView,
+    hasFullscreenWindow,
     loadFont,
   };
 
@@ -292,6 +357,8 @@ export function useBackground() {
 // Hook specifically for process management
 export function useProcesses() {
   const {
+    osType,
+    setOSType,
     processes,
     addProcess,
     removeProcess,
@@ -303,9 +370,13 @@ export function useProcesses() {
     updateProcessPosition,
     updateProcessSize,
     getNextZIndex,
+    bringWindowIntoView,
+    hasFullscreenWindow,
   } = useDesktop();
 
   return {
+    osType,
+    setOSType,
     processes,
     addProcess,
     removeProcess,
@@ -317,5 +388,7 @@ export function useProcesses() {
     updateProcessPosition,
     updateProcessSize,
     getNextZIndex,
+    bringWindowIntoView,
+    hasFullscreenWindow,
   };
 }

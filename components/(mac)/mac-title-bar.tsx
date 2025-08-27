@@ -1,10 +1,12 @@
 import React, { useRef, useEffect } from "react";
 import Link from "next/link";
+import { useProcesses } from "@/context/PFDesktopContext";
 
 interface MacTitleBarProps {
   title?: string;
   showTrafficLights?: boolean;
   showLogo?: boolean;
+  processId?: string;
   onClose?: () => void;
   onMinimize?: () => void;
   onMaximize?: () => void;
@@ -18,6 +20,7 @@ function MacTitleBar({
   title = "Application",
   showTrafficLights = true,
   showLogo = true,
+  processId,
   onClose,
   onMinimize,
   onMaximize,
@@ -26,6 +29,7 @@ function MacTitleBar({
   initialPosition = { x: 0, y: 0 },
   currentSize = { width: 800, height: 600 },
 }: MacTitleBarProps) {
+  const { hasFullscreenWindow, focusProcess } = useProcesses();
   const titleBarRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const isResizing = useRef(false);
@@ -35,10 +39,16 @@ function MacTitleBar({
   const initialMousePos = useRef({ x: 0, y: 0 });
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (!onPositionChange) return;
+    // Disable dragging for fullscreen windows
+    if (!onPositionChange || hasFullscreenWindow()) return;
 
     e.preventDefault();
     e.stopPropagation();
+
+    // Focus the window when starting to drag
+    if (processId && focusProcess) {
+      focusProcess(processId);
+    }
 
     isDragging.current = true;
     const rect = titleBarRef.current?.getBoundingClientRect();
@@ -69,7 +79,8 @@ function MacTitleBar({
   };
 
   const handleResizeStart = (e: React.MouseEvent, direction: string) => {
-    if (!onResize) return;
+    // Disable resizing for fullscreen windows
+    if (!onResize || hasFullscreenWindow()) return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -117,42 +128,58 @@ function MacTitleBar({
       <div className="absolute inset-0 pointer-events-none">
         {/* Top-left corner */}
         <div
-          className="absolute top-0 left-0 w-2 h-2 cursor-nw-resize pointer-events-auto"
+          className={`absolute top-0 left-0 w-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-nw-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "nw")}
         />
         {/* Top edge */}
         <div
-          className="absolute top-0 left-2 right-2 h-2 cursor-n-resize pointer-events-auto"
+          className={`absolute top-0 left-2 right-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-n-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "n")}
         />
         {/* Top-right corner */}
         <div
-          className="absolute top-0 right-0 w-2 h-2 cursor-ne-resize pointer-events-auto"
+          className={`absolute top-0 right-0 w-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-ne-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "ne")}
         />
         {/* Right edge */}
         <div
-          className="absolute top-2 right-0 bottom-2 w-2 cursor-e-resize pointer-events-auto"
+          className={`absolute top-2 right-0 bottom-2 w-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-e-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "e")}
         />
         {/* Bottom-right corner */}
         <div
-          className="absolute bottom-0 right-0 w-2 h-2 cursor-se-resize pointer-events-auto"
+          className={`absolute bottom-0 right-0 w-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-se-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "se")}
         />
         {/* Bottom edge */}
         <div
-          className="absolute bottom-0 left-2 right-2 h-2 cursor-s-resize pointer-events-auto"
+          className={`absolute bottom-0 left-2 right-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-s-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "s")}
         />
         {/* Bottom-left corner */}
         <div
-          className="absolute bottom-0 left-0 w-2 h-2 cursor-sw-resize pointer-events-auto"
+          className={`absolute bottom-0 left-0 w-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-sw-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "sw")}
         />
         {/* Left edge */}
         <div
-          className="absolute top-2 left-0 bottom-2 w-2 cursor-w-resize pointer-events-auto"
+          className={`absolute top-2 left-0 bottom-2 w-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-w-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "w")}
         />
       </div>
@@ -160,32 +187,14 @@ function MacTitleBar({
       {/* Title Bar */}
       <div
         ref={titleBarRef}
-        className="relative h-6 bg-black/30 backdrop-blur-xl border-b border-white/10 flex items-center px-4 z-50 text-white text-sm cursor-move select-none"
+        className={`relative h-6 bg-black/30 backdrop-blur-xl border-b border-white/10 flex items-center px-4 text-white text-sm select-none ${
+          hasFullscreenWindow()
+            ? "z-[9997] cursor-default"
+            : "z-[9998] cursor-move"
+        }`}
         onMouseDown={handleMouseDown}
       >
-        {/* Left side - Logo and Title */}
-        <div className="flex items-center space-x-4">
-          {showLogo && (
-            <Link
-              href="/windows"
-              className="hover:opacity-80 transition-opacity"
-            >
-              <img
-                src="/protoframe-dark.png"
-                alt="ProtoFrame"
-                className="h-4 w-auto"
-              />
-            </Link>
-          )}
-          <span className="font-medium">{title}</span>
-        </div>
-
-        {/* Center - can be used for additional controls */}
-        <div className="flex-1 flex justify-center">
-          {/* Add any center-aligned controls here */}
-        </div>
-
-        {/* Right side - Traffic Light buttons */}
+        {/* Left side - Traffic Light buttons */}
         {showTrafficLights && (
           <div className="flex items-center space-x-2">
             <button
@@ -205,6 +214,28 @@ function MacTitleBar({
             />
           </div>
         )}
+
+        {/* Center - Logo and Title */}
+        <div className="flex-1 flex justify-center items-center space-x-4">
+          {showLogo && (
+            <Link
+              href="/windows"
+              className="hover:opacity-80 transition-opacity"
+            >
+              <img
+                src="/protoframe-dark.png"
+                alt="ProtoFrame"
+                className="h-4 w-auto"
+              />
+            </Link>
+          )}
+          <span className="font-medium">{title}</span>
+        </div>
+
+        {/* Right side - can be used for additional controls */}
+        <div className="flex items-center">
+          {/* Add any right-aligned controls here */}
+        </div>
       </div>
     </>
   );

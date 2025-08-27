@@ -1,18 +1,15 @@
 "use client";
 
 import { Folder, Settings, Trash2 } from "lucide-react";
+import { useProcesses } from "@/context/PFDesktopContext";
 
 interface DockProps {
-  openWindows: { id: string; title: string }[];
-  onWindowClick: (id: string) => void;
   onOpenApp: (appId: string, appName: string) => void;
 }
 
-export default function Dock({
-  openWindows,
-  onWindowClick,
-  onOpenApp,
-}: DockProps) {
+export default function Dock({ onOpenApp }: DockProps) {
+  const { processes, hasFullscreenWindow, restoreProcess, focusProcess } =
+    useProcesses();
   // Dock apps configuration
   const dockApps = [
     { id: "finder", name: "Finder", icon: <Folder className="h-6 w-6" /> },
@@ -68,25 +65,43 @@ export default function Dock({
     },
   ];
 
+  const handleAppClick = (appId: string) => {
+    const process = processes.find((p) => p.id === appId);
+
+    if (process) {
+      if (process.isMinimized) {
+        // If minimized, restore it
+        restoreProcess(appId);
+      } else {
+        // If not minimized, focus it (bring to front)
+        focusProcess(appId);
+      }
+    } else {
+      // If not open, open it
+      onOpenApp(appId, dockApps.find((app) => app.id === appId)?.name || appId);
+    }
+  };
+
   return (
-    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50">
+    <div
+      className={`fixed bottom-4 left-1/2 transform -translate-x-1/2 ${
+        hasFullscreenWindow() ? "z-[9998]" : "z-[9999]"
+      }`}
+    >
       <div className="bg-black/20 backdrop-blur-xl rounded-2xl border border-white/20 px-3 py-2 shadow-2xl">
         <div className="flex items-center space-x-2">
           {dockApps.map((app) => {
-            const isOpen = openWindows.some((w) => w.id === app.id);
+            const process = processes.find((p) => p.id === app.id);
+            const isOpen = !!process;
+            const isMinimized = process?.isMinimized || false;
+
             return (
               <div key={app.id} className="relative group dock-item">
                 <button
                   className={`h-12 w-12 rounded-xl hover:bg-white/20 transition-all duration-200 flex justify-center items-center ${
                     isOpen ? "bg-white/10" : ""
                   }`}
-                  onClick={() => {
-                    if (isOpen) {
-                      onWindowClick(app.id);
-                    } else {
-                      onOpenApp(app.id, app.name);
-                    }
-                  }}
+                  onClick={() => handleAppClick(app.id)}
                   title={app.name}
                 >
                   {app.icon}

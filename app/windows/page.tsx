@@ -5,13 +5,8 @@ import TaskBar from "@/components/(windows)/task-bar";
 import { useBackground, useProcesses } from "@/context/PFDesktopContext";
 import About from "@/components/about";
 import PitchDeck from "@/components/pitch-deck";
-import WindowsTitleBar from "@/components/(windows)/title-bar";
-import Application from "@/components/application";
 
 export default function WindowsPage() {
-  const [openWindows, setOpenWindows] = useState<
-    { id: string; title: string }[]
-  >([]);
   const [pageName, setPageName] = useState("Windows Desktop");
   const [focusedApp, setFocusedApp] = useState<string | null>(null);
 
@@ -23,6 +18,8 @@ export default function WindowsPage() {
     focusProcess,
     updateProcessPosition,
     maximizeProcess,
+    bringWindowIntoView,
+    setOSType,
   } = useProcesses();
 
   const handleWindowClick = (id: string) => {
@@ -47,14 +44,24 @@ export default function WindowsPage() {
     let component: React.ReactNode;
     switch (appId) {
       case "about":
-        component = <About />;
+        component = <About processId={appId} />;
         break;
       case "pitch-deck":
-        component = <PitchDeck />;
+        component = <PitchDeck processId={appId} />;
         break;
       default:
-        component = <div className="p-8 text-center">App: {appName}</div>;
+        component = (
+          <div className="p-8 text-center h-full flex items-center justify-center">
+            App: {appName}
+          </div>
+        );
     }
+
+    // Calculate dynamic window size based on viewport
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const windowWidth = Math.min(Math.max(800, viewportWidth * 0.7), 1200);
+    const windowHeight = Math.min(Math.max(600, viewportHeight * 0.7), 800);
 
     addProcess({
       id: appId,
@@ -65,13 +72,10 @@ export default function WindowsPage() {
       isMinimized: false,
       isMaximized: false,
       position: { x: 100, y: 100 },
-      size: { width: 800, height: 600 },
+      size: { width: windowWidth, height: windowHeight },
       defaultPosition: { x: 100, y: 100 },
-      defaultSize: { width: 800, height: 600 },
+      defaultSize: { width: windowWidth, height: windowHeight },
     });
-
-    // Update open windows for taskbar
-    setOpenWindows((prev) => [...prev, { id: appId, title: appName }]);
   };
 
   const handleSearchClick = () => {
@@ -81,26 +85,34 @@ export default function WindowsPage() {
 
   const handleCloseApp = (appId: string) => {
     removeProcess(appId);
-    setOpenWindows((prev) => prev.filter((w) => w.id !== appId));
     if (focusedApp === appId) {
       setFocusedApp(null);
     }
   };
 
   const handlePositionChange = (processId: string, x: number, y: number) => {
-    // Ensure window stays within viewport bounds
-    const process = processes.find((p) => p.id === processId);
-    if (!process) return;
-
-    const maxX = window.innerWidth - process.size.width;
-    const maxY = window.innerHeight - process.size.height;
-
-    const clampedX = Math.max(0, Math.min(x, maxX));
-    const clampedY = Math.max(0, Math.min(y, maxY));
-
-    // Update process position in context
-    updateProcessPosition(processId, clampedX, clampedY);
+    updateProcessPosition(processId, x, y);
   };
+
+  // Set OS type when page loads
+  useEffect(() => {
+    setOSType("windows");
+  }, [setOSType]);
+
+  // Add keyboard shortcut to bring focused window back into view
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl/Cmd + Shift + V to bring focused window into view
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "V") {
+        if (focusedApp) {
+          bringWindowIntoView(focusedApp);
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [focusedApp, bringWindowIntoView]);
 
   return (
     <div
@@ -109,9 +121,6 @@ export default function WindowsPage() {
     >
       {/* Main Content Area */}
       <div className="flex-1 relative">
-        {/* Desktop Content */}
-        <div className="absolute inset-0">Test</div>
-
         {/* Render Open Processes as Windows */}
         {processes.map((process) => (
           <div
@@ -126,31 +135,8 @@ export default function WindowsPage() {
             }}
           >
             <div className="bg-white rounded-lg shadow-2xl overflow-hidden">
-              {/* Application component wraps both title bar and content */}
-              <Application
-                className="w-full h-full"
-                isResizable={true}
-                processId={process.id}
-                currentSize={process.size}
-              >
-                {/* Window Title Bar */}
-                <WindowsTitleBar
-                  title={process.title}
-                  showWindowControls={true}
-                  showLogo={false}
-                  onClose={() => handleCloseApp(process.id)}
-                  onMinimize={() => {
-                    /* TODO: Implement minimize */
-                  }}
-                  onMaximize={() => maximizeProcess(process.id)}
-                  onPositionChange={(x, y) =>
-                    handlePositionChange(process.id, x, y)
-                  }
-                />
-
-                {/* App Content */}
-                <div className="w-full h-full">{process.component}</div>
-              </Application>
+              {/* App Content - each app component handles its own Application wrapper and title bar */}
+              {process.component}
             </div>
           </div>
         ))}
@@ -160,7 +146,6 @@ export default function WindowsPage() {
       <TaskBar
         onStartClick={() => {}}
         startActive={false}
-        openWindows={openWindows}
         onWindowClick={handleWindowClick}
         pageName={pageName}
         onOpenApp={handleOpenApp}

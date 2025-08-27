@@ -3,12 +3,67 @@
 import React from "react";
 import { Monitor, Zap, Users, Globe } from "lucide-react";
 import Application from "./application";
+import TitleBar from "./title-bar";
+import { useProcesses } from "@/context/PFDesktopContext";
 
-function About() {
+interface AboutProps {
+  processId: string;
+}
+
+function About({ processId }: AboutProps) {
+  const {
+    processes,
+    updateProcessPosition,
+    maximizeProcess,
+    removeProcess,
+    minimizeProcess,
+  } = useProcesses();
+
+  // Get the current process using the passed processId
+  const currentProcess = processes.find((p) => p.id === processId);
+
+  const handleClose = () => {
+    if (currentProcess) {
+      removeProcess(currentProcess.id);
+    }
+  };
+
+  const handleMinimize = () => {
+    if (currentProcess) {
+      minimizeProcess(currentProcess.id);
+    }
+  };
+
+  const handleMaximize = () => {
+    if (currentProcess) {
+      maximizeProcess(currentProcess.id);
+    }
+  };
+
+  const handlePositionChange = (x: number, y: number) => {
+    if (currentProcess) {
+      updateProcessPosition(currentProcess.id, x, y);
+    }
+  };
+
   return (
-    <Application className="flex flex-col bg-white text-gray-900 overflow-hidden">
+    <Application
+      className="flex flex-col bg-white text-gray-900 overflow-hidden h-full"
+      processId={processId}
+      isResizable={true}
+    >
+      {/* Title Bar */}
+      <TitleBar
+        title="About ProtoFrame"
+        processId={processId}
+        onClose={handleClose}
+        onMinimize={handleMinimize}
+        onMaximize={handleMaximize}
+        onPositionChange={handlePositionChange}
+      />
+
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-700 text-white p-8">
+      <div className="bg-gradient-to-r from-blue-600 to-purple-700 text-white p-8 flex-shrink-0">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-16 h-16 bg-white/20 rounded-lg flex items-center justify-center">
             <Monitor className="h-8 w-8" />
@@ -23,12 +78,9 @@ function About() {
         </p>
       </div>
 
-      {/* Main Content - Now with max-height constraint */}
-      <div
-        className="flex-1 overflow-auto light-scrollbar"
-        style={{ maxHeight: "calc(100vh - 200px)" }}
-      >
-        <div className="p-8">
+      {/* Main Content - Expand to fill available space */}
+      <div className="flex-1 overflow-auto light-scrollbar min-h-0">
+        <div className="p-8 h-full">
           <div className="max-w-4xl mx-auto space-y-8">
             {/* Overview */}
             <section>
@@ -146,7 +198,7 @@ function About() {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-gray-200 p-6 bg-gray-50">
+      <div className="border-t border-gray-200 p-6 bg-gray-50 flex-shrink-0">
         <div className="max-w-4xl mx-auto text-center text-sm text-gray-500">
           <p>© 2024 ProtoFrame. Built with ❤️ for designers and developers.</p>
         </div>

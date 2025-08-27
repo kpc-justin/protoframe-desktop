@@ -4,9 +4,8 @@ import { useProcesses } from "@/context/PFDesktopContext";
 interface ApplicationProps {
   children: ReactNode;
   className?: string;
-  processId?: string; // Add processId to identify which process to update
+  processId: string; // Required processId to identify which process to update
   initialPosition?: { x: number; y: number };
-  currentSize?: { width: number; height: number };
   isResizable?: boolean;
 }
 
@@ -15,7 +14,6 @@ function Application({
   className = "",
   processId,
   initialPosition = { x: 0, y: 0 },
-  currentSize = { width: 800, height: 600 },
   isResizable = false,
 }: ApplicationProps) {
   const appRef = useRef<HTMLDivElement>(null);
@@ -26,21 +24,26 @@ function Application({
   const lastUpdateTime = useRef(0);
 
   // Get process management functions and state from context
-  const { updateProcessSize, updateProcessPosition, processes } =
-    useProcesses();
+  const {
+    updateProcessSize,
+    updateProcessPosition,
+    focusProcess,
+    processes,
+    hasFullscreenWindow,
+  } = useProcesses();
 
   // Get the current process data
-  const currentProcess = processId
-    ? processes.find((p) => p.id === processId)
-    : null;
-  const processSize = currentProcess?.size || currentSize;
-  const processPosition = currentProcess?.position || initialPosition;
+  const currentProcess = processes.find((p) => p.id === processId);
+  if (!currentProcess) {
+    console.error(`Process with ID ${processId} not found`);
+    return null;
+  }
+  const processSize = currentProcess.size;
+  const processPosition = currentProcess.position;
 
   // Debug: log when position changes
   useEffect(() => {
-    if (processId && processPosition) {
-      console.log(`Process ${processId} position:`, processPosition);
-    }
+    console.log(`Process ${processId} position:`, processPosition);
   }, [processId, processPosition]);
 
   const handleMouseMove = (e: MouseEvent) => {
@@ -94,13 +97,11 @@ function Application({
     }
 
     // Update the process size and position
-    if (processId) {
-      if (updateProcessSize) {
-        updateProcessSize(processId, newWidth, newHeight);
-      }
-      if (updateProcessPosition) {
-        updateProcessPosition(processId, newPosition.x, newPosition.y);
-      }
+    if (updateProcessSize) {
+      updateProcessSize(processId, newWidth, newHeight);
+    }
+    if (updateProcessPosition) {
+      updateProcessPosition(processId, newPosition.x, newPosition.y);
     }
   };
 
@@ -122,70 +123,104 @@ function Application({
   }, [isResizable]);
 
   const handleResizeStart = (e: React.MouseEvent, direction: string) => {
-    if (!isResizable || isResizing.current) return;
+    // Disable resizing for fullscreen windows
+    if (!isResizable || isResizing.current || hasFullscreenWindow()) return;
 
     e.preventDefault();
     e.stopPropagation();
 
+    // Focus the window when starting to resize
+    if (focusProcess) {
+      focusProcess(processId);
+    }
+
     isResizing.current = true;
     resizeDirection.current = direction;
-    initialSize.current = { ...currentSize };
+    initialSize.current = { ...processSize };
     initialMousePos.current = { x: e.clientX, y: e.clientY };
   };
 
   return (
     <div
       ref={appRef}
-      className={`${className} relative`}
+      className={`${className} relative flex flex-col`}
       style={{
-        width: currentSize.width,
-        height: currentSize.height,
+        width: processSize.width,
+        height: processSize.height,
+      }}
+      onMouseDown={(e) => {
+        // Focus the window when clicked (but not on interactive elements)
+        if (e.target instanceof Element) {
+          const target = e.target as Element;
+          if (!target.closest('button, input, textarea, [role="button"]')) {
+            // Focus the window by calling focusProcess from context
+            if (focusProcess) {
+              focusProcess(processId);
+            }
+          }
+        }
       }}
     >
       {/* Content area - no margins, full width/height */}
-      <div className="w-full h-full">{children}</div>
+      <div className="w-full h-full flex flex-col">{children}</div>
 
       {/* Resize handles positioned at the very edge of the window */}
       {isResizable && (
         <div className="absolute inset-0 pointer-events-none">
           {/* Top-left corner - at the very edge */}
           <div
-            className="absolute top-0 left-0 w-2 h-2 cursor-nw-resize pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10"
+            className={`absolute top-0 left-0 w-2 h-2 pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10 ${
+              hasFullscreenWindow() ? "cursor-default" : "cursor-nw-resize"
+            }`}
             onMouseDown={(e) => handleResizeStart(e, "nw")}
           />
           {/* Top edge - thin strip at the very top edge */}
           <div
-            className="absolute top-0 left-2 right-2 h-1 cursor-n-resize pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10"
+            className={`absolute top-0 left-2 right-2 h-1 pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10 ${
+              hasFullscreenWindow() ? "cursor-default" : "cursor-n-resize"
+            }`}
             onMouseDown={(e) => handleResizeStart(e, "n")}
           />
           {/* Top-right corner - at the very edge */}
           <div
-            className="absolute top-0 right-0 w-2 h-2 cursor-ne-resize pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10"
+            className={`absolute top-0 right-0 w-2 h-2 pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10 ${
+              hasFullscreenWindow() ? "cursor-default" : "cursor-ne-resize"
+            }`}
             onMouseDown={(e) => handleResizeStart(e, "ne")}
           />
           {/* Right edge - thin strip at the very right edge */}
           <div
-            className="absolute top-2 right-0 bottom-2 w-1 cursor-e-resize pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10"
+            className={`absolute top-2 right-0 bottom-2 w-1 pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10 ${
+              hasFullscreenWindow() ? "cursor-default" : "cursor-e-resize"
+            }`}
             onMouseDown={(e) => handleResizeStart(e, "e")}
           />
           {/* Bottom-right corner - at the very edge */}
           <div
-            className="absolute bottom-0 right-0 w-2 h-2 cursor-se-resize pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10"
+            className={`absolute bottom-0 right-0 w-2 h-2 pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10 ${
+              hasFullscreenWindow() ? "cursor-default" : "cursor-se-resize"
+            }`}
             onMouseDown={(e) => handleResizeStart(e, "se")}
           />
           {/* Bottom edge - thin strip at the very bottom edge */}
           <div
-            className="absolute bottom-0 left-2 right-2 h-1 cursor-s-resize pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10"
+            className={`absolute bottom-0 left-2 right-2 h-1 pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10 ${
+              hasFullscreenWindow() ? "cursor-default" : "cursor-s-resize"
+            }`}
             onMouseDown={(e) => handleResizeStart(e, "s")}
           />
           {/* Bottom-left corner - at the very edge */}
           <div
-            className="absolute bottom-0 left-0 w-2 h-2 cursor-sw-resize pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10"
+            className={`absolute bottom-0 left-0 w-2 h-2 pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10 ${
+              hasFullscreenWindow() ? "cursor-default" : "cursor-sw-resize"
+            }`}
             onMouseDown={(e) => handleResizeStart(e, "sw")}
           />
           {/* Left edge - thin strip at the very left edge */}
           <div
-            className="absolute top-2 left-0 bottom-2 w-1 cursor-w-resize pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10"
+            className={`absolute top-2 left-0 bottom-2 w-1 pointer-events-auto bg-transparent hover:bg-blue-500/50 z-10 ${
+              hasFullscreenWindow() ? "cursor-default" : "cursor-w-resize"
+            }`}
             onMouseDown={(e) => handleResizeStart(e, "w")}
           />
         </div>

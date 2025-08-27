@@ -3,11 +3,11 @@
 import React, { useState } from "react";
 import { Search, Folder, Settings, Volume2, Presentation } from "lucide-react";
 import Link from "next/link";
+import { useProcesses } from "@/context/PFDesktopContext";
 
 interface TaskBarProps {
   onStartClick: () => void;
   startActive: boolean;
-  openWindows: { id: string; title: string }[];
   onWindowClick: (id: string) => void;
   pageName: string;
   onOpenApp: (appId: string, appName: string) => void;
@@ -17,12 +17,13 @@ interface TaskBarProps {
 const TaskBar: React.FC<TaskBarProps> = ({
   onStartClick,
   startActive,
-  openWindows,
   onWindowClick,
   pageName,
   onOpenApp,
   onSearchClick,
 }) => {
+  const { processes, hasFullscreenWindow, restoreProcess, focusProcess } =
+    useProcesses();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showVolumePopup, setShowVolumePopup] = useState(false);
 
@@ -52,6 +53,46 @@ const TaskBar: React.FC<TaskBarProps> = ({
     setShowVolumePopup(!showVolumePopup);
   };
 
+  const handleWindowClick = (processId: string) => {
+    const process = processes.find((p) => p.id === processId);
+
+    if (process) {
+      if (process.isMinimized) {
+        // If minimized, restore it
+        restoreProcess(processId);
+      } else {
+        // If not minimized, focus it (bring to front)
+        focusProcess(processId);
+      }
+    }
+  };
+
+  const handleDockAppClick = (appId: string) => {
+    const process = processes.find((p) => p.id === appId);
+
+    if (process) {
+      if (process.isMinimized) {
+        // If minimized, restore it
+        restoreProcess(appId);
+      } else {
+        // If not minimized, focus it (bring to front)
+        focusProcess(appId);
+      }
+    } else {
+      // If not open, open it
+      onOpenApp(
+        appId,
+        appId === "file-explorer"
+          ? "File Explorer"
+          : appId === "pitch-deck"
+          ? "Pitch Deck"
+          : appId === "settings"
+          ? "Settings"
+          : appId
+      );
+    }
+  };
+
   const getWindowIcon = (windowId: string) => {
     switch (windowId) {
       case "recycle-bin":
@@ -76,7 +117,11 @@ const TaskBar: React.FC<TaskBarProps> = ({
   };
 
   return (
-    <div className="h-12 bg-[#202020]/85 backdrop-blur-md border-t border-[#303030] flex items-center px-2 z-50 text-white relative">
+    <div
+      className={`h-12 bg-[#202020]/85 backdrop-blur-md border-t border-[#303030] flex items-center px-2 text-white relative ${
+        hasFullscreenWindow() ? "z-[9998]" : "z-[9999]"
+      }`}
+    >
       {/* ProtoFrame Logo - Home Link */}
       <Link
         href="/mac"
@@ -121,7 +166,7 @@ const TaskBar: React.FC<TaskBarProps> = ({
         {/* File Explorer */}
         <button
           className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
-          onClick={() => onOpenApp("file-explorer", "File Explorer")}
+          onClick={() => handleDockAppClick("file-explorer")}
         >
           <Folder className="h-5 w-5" />
         </button>
@@ -129,7 +174,7 @@ const TaskBar: React.FC<TaskBarProps> = ({
         {/* Pitch Deck */}
         <button
           className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
-          onClick={() => onOpenApp("pitch-deck", "Pitch Deck")}
+          onClick={() => handleDockAppClick("pitch-deck")}
           title="Pitch Deck"
         >
           <div className="h-5 w-5 bg-gradient-to-br from-orange-400 to-red-500 rounded flex items-center justify-center text-white text-xs font-bold">
@@ -140,21 +185,21 @@ const TaskBar: React.FC<TaskBarProps> = ({
         {/* Settings */}
         <button
           className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
-          onClick={() => onOpenApp("settings", "Settings")}
+          onClick={() => handleDockAppClick("settings")}
         >
           <Settings className="h-5 w-5" />
         </button>
 
         {/* Open Windows */}
-        {openWindows.map((window) => (
+        {processes.map((process) => (
           <button
-            key={window.id}
+            key={process.id}
             className="rounded-md hover:bg-white/20 bg-black/5 flex items-center justify-center w-8 h-8 transition-colors"
-            onClick={() => onWindowClick(window.id)}
-            title={window.title}
+            onClick={() => handleWindowClick(process.id)}
+            title={process.title}
           >
             <div className="h-5 w-5 flex items-center justify-center">
-              {getWindowIcon(window.id)}
+              {getWindowIcon(process.id)}
             </div>
           </button>
         ))}
@@ -172,7 +217,11 @@ const TaskBar: React.FC<TaskBarProps> = ({
           </button>
 
           {showVolumePopup && (
-            <div className="absolute bottom-full right-0 mb-2 bg-[#202020] border border-[#303030] rounded-lg p-4 min-w-[200px]">
+            <div
+              className={`absolute bottom-full right-0 mb-2 bg-[#202020] border border-[#303030] rounded-lg p-4 min-w-[200px] ${
+                hasFullscreenWindow() ? "z-[9999]" : "z-[10000]"
+              }`}
+            >
               <div className="text-sm mb-2">Volume</div>
               <input
                 type="range"
@@ -194,6 +243,14 @@ const TaskBar: React.FC<TaskBarProps> = ({
             {formatDate(currentTime)}
           </div>
         </button>
+
+        {/* Keyboard Shortcut Indicator */}
+        <div
+          className="rounded-md bg-black/20 flex items-center justify-center px-2 h-8 text-xs opacity-60 cursor-help"
+          title="Ctrl+Shift+V to bring window into view"
+        >
+          Ctrl+Shift+V
+        </div>
       </div>
     </div>
   );

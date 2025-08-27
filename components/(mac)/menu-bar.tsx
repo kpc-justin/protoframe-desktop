@@ -3,11 +3,11 @@
 import { Search, Volume2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
+import { useProcesses } from "@/context/PFDesktopContext";
 
 interface MenubarProps {
   onStartClick: () => void;
   startActive: boolean;
-  openWindows: { id: string; title: string }[];
   onWindowClick: (id: string) => void;
   pageName: string;
   onOpenApp: (appId: string, appName: string) => void;
@@ -19,7 +19,6 @@ interface MenubarProps {
 export default function Menubar({
   onStartClick,
   startActive,
-  openWindows,
   onWindowClick,
   pageName,
   onOpenApp,
@@ -27,6 +26,7 @@ export default function Menubar({
   focusedApp,
   appConfigs,
 }: MenubarProps) {
+  const { processes, hasFullscreenWindow } = useProcesses();
   const [showVolumePopup, setShowVolumePopup] = useState(false);
 
   const handleVolumeClick = () => {
@@ -108,7 +108,11 @@ export default function Menubar({
   const menuItems = getFocusedAppMenus();
 
   return (
-    <div className="h-6 bg-black/30 backdrop-blur-xl border-b border-white/10 flex items-center px-4 z-50 text-white text-sm fixed top-0 left-0 right-0">
+    <div
+      className={`h-6 bg-black/30 backdrop-blur-xl border-b border-white/10 flex items-center px-4 text-white text-sm fixed top-0 left-0 right-0 ${
+        hasFullscreenWindow() ? "z-[9998]" : "z-[9999]"
+      }`}
+    >
       <div className="flex items-center space-x-6">
         <div className="flex items-center space-x-1">
           <Link href="/windows" className="hover:opacity-80 transition-opacity">
@@ -142,7 +146,11 @@ export default function Menubar({
             <Volume2 className="h-4 w-4" />
           </button>
           {showVolumePopup && (
-            <div className="absolute top-full right-0 mt-2 bg-black/80 border border-white/20 rounded-lg p-4 min-w-[200px]">
+            <div
+              className={`absolute top-full right-0 mt-2 bg-black/80 border border-white/20 rounded-lg p-4 min-w-[200px] ${
+                hasFullscreenWindow() ? "z-[9999]" : "z-[10000]"
+              }`}
+            >
               <div className="text-sm mb-2">Volume</div>
               <input
                 type="range"
@@ -166,6 +174,12 @@ export default function Menubar({
             minute: "2-digit",
             hour12: true,
           })}
+        </div>
+        <div
+          className="text-xs text-white/60 ml-2"
+          title="⌘⇧V to bring window into view"
+        >
+          ⌘⇧V
         </div>
       </div>
     </div>

@@ -1,10 +1,12 @@
 import React, { useRef, useEffect } from "react";
 import Link from "next/link";
+import { useProcesses } from "@/context/PFDesktopContext";
 
 interface WindowsTitleBarProps {
   title?: string;
   showWindowControls?: boolean;
   showLogo?: boolean;
+  processId?: string;
   onClose?: () => void;
   onMinimize?: () => void;
   onMaximize?: () => void;
@@ -18,6 +20,7 @@ function WindowsTitleBar({
   title = "Application",
   showWindowControls = true,
   showLogo = true,
+  processId,
   onClose,
   onMinimize,
   onMaximize,
@@ -26,6 +29,7 @@ function WindowsTitleBar({
   initialPosition = { x: 0, y: 0 },
   currentSize = { width: 800, height: 600 },
 }: WindowsTitleBarProps) {
+  const { hasFullscreenWindow, focusProcess } = useProcesses();
   const titleBarRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const isResizing = useRef(false);
@@ -35,10 +39,16 @@ function WindowsTitleBar({
   const initialMousePos = useRef({ x: 0, y: 0 });
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (!onPositionChange) return;
+    // Disable dragging for fullscreen windows
+    if (!onPositionChange || hasFullscreenWindow()) return;
 
     e.preventDefault();
     e.stopPropagation();
+
+    // Focus the window when starting to drag
+    if (processId && focusProcess) {
+      focusProcess(processId);
+    }
 
     isDragging.current = true;
     const rect = titleBarRef.current?.getBoundingClientRect();
@@ -69,7 +79,8 @@ function WindowsTitleBar({
   };
 
   const handleResizeStart = (e: React.MouseEvent, direction: string) => {
-    if (!onResize) return;
+    // Disable resizing for fullscreen windows
+    if (!onResize || hasFullscreenWindow()) return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -117,42 +128,58 @@ function WindowsTitleBar({
       <div className="absolute inset-0 pointer-events-none">
         {/* Top-left corner */}
         <div
-          className="absolute top-0 left-0 w-2 h-2 cursor-nw-resize pointer-events-auto"
+          className={`absolute top-0 left-0 w-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-nw-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "nw")}
         />
         {/* Top edge */}
         <div
-          className="absolute top-0 left-2 right-2 h-2 cursor-n-resize pointer-events-auto"
+          className={`absolute top-0 left-2 right-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-n-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "n")}
         />
         {/* Top-right corner */}
         <div
-          className="absolute top-0 right-0 w-2 h-2 cursor-ne-resize pointer-events-auto"
+          className={`absolute top-0 right-0 w-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-ne-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "ne")}
         />
         {/* Right edge */}
         <div
-          className="absolute top-2 right-0 bottom-2 w-2 cursor-e-resize pointer-events-auto"
+          className={`absolute top-2 right-0 bottom-2 w-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-e-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "e")}
         />
         {/* Bottom-right corner */}
         <div
-          className="absolute bottom-0 right-0 w-2 h-2 cursor-se-resize pointer-events-auto"
+          className={`absolute bottom-0 right-0 w-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-se-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "se")}
         />
         {/* Bottom edge */}
         <div
-          className="absolute bottom-0 left-2 right-2 h-2 cursor-s-resize pointer-events-auto"
+          className={`absolute bottom-0 left-2 right-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-s-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "s")}
         />
         {/* Bottom-left corner */}
         <div
-          className="absolute bottom-0 left-0 w-2 h-2 cursor-sw-resize pointer-events-auto"
+          className={`absolute bottom-0 left-0 w-2 h-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-sw-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "sw")}
         />
         {/* Left edge */}
         <div
-          className="absolute top-2 left-0 bottom-2 w-2 cursor-w-resize pointer-events-auto"
+          className={`absolute top-2 left-0 bottom-2 w-2 pointer-events-auto ${
+            hasFullscreenWindow() ? "cursor-default" : "cursor-w-resize"
+          }`}
           onMouseDown={(e) => handleResizeStart(e, "w")}
         />
       </div>
@@ -160,7 +187,11 @@ function WindowsTitleBar({
       {/* Title Bar */}
       <div
         ref={titleBarRef}
-        className="relative h-8 bg-[#202020] border-b border-[#303030] flex items-center px-4 z-50 text-white text-sm cursor-move select-none"
+        className={`relative h-8 bg-[#202020] border-b border-[#303030] flex items-center px-4 text-white text-sm select-none ${
+          hasFullscreenWindow()
+            ? "z-[9997] cursor-default"
+            : "z-[9998] cursor-move"
+        }`}
         onMouseDown={handleMouseDown}
       >
         {/* Left side - Logo and Title */}

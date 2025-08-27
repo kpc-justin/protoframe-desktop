@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import Application from "./application";
+import TitleBar from "./title-bar";
+import { useProcesses } from "@/context/PFDesktopContext";
 
 // Presentation component that will be rendered in a portal
 function PresentationPortal({
@@ -52,6 +54,7 @@ function PresentationPortal({
   }, [currentSlide, handleNextSlide, handlePrevSlide, exitPresentation]);
 
   const [showHints, setShowHints] = useState(true);
+  const [showControls, setShowControls] = useState(false);
 
   useEffect(() => {
     const hintTimer = setTimeout(() => {
@@ -61,13 +64,37 @@ function PresentationPortal({
     return () => clearTimeout(hintTimer);
   }, []);
 
+  // Show controls on mouse movement, hide after 3 seconds of no movement
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+
+    const handleMouseMove = () => {
+      setShowControls(true);
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        setShowControls(false);
+      }, 3000);
+    };
+
+    document.addEventListener("mousemove", handleMouseMove);
+
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      clearTimeout(timeoutId);
+    };
+  }, []);
+
   return (
     <div
       className="fixed inset-0 bg-black flex flex-col"
-      style={{ zIndex: 9999 }}
+      style={{ zIndex: 999999 }}
     >
       {/* Presentation Controls */}
-      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+      <div
+        className={`absolute top-4 right-4 z-10 flex items-center gap-2 transition-opacity duration-300 ${
+          showControls ? "opacity-100" : "opacity-0"
+        }`}
+      >
         <div className="bg-black/50 text-white px-3 py-1 rounded-full text-sm">
           {currentSlide + 1} / {slides.length}
         </div>
@@ -93,14 +120,14 @@ function PresentationPortal({
       </div>
 
       {/* Slide Content */}
-      <div className="flex-1 flex items-center justify-center p-8">
+      <div className="flex-1 flex items-center justify-center">
         <div
-          className={`w-full h-full max-w-6xl max-h-4xl flex flex-col items-center justify-center p-16 rounded-lg ${slides[currentSlide].background}`}
+          className={`w-full h-full flex flex-col items-center justify-center ${slides[currentSlide].background}`}
         >
-          <h1 className="text-white text-6xl font-bold text-center mb-8 leading-tight">
+          <h1 className="text-white text-6xl font-bold text-center mb-8 leading-tight px-8">
             {slides[currentSlide].title}
           </h1>
-          <p className="text-white text-2xl opacity-90 text-center max-w-4xl leading-relaxed">
+          <p className="text-white text-2xl opacity-90 text-center max-w-4xl leading-relaxed px-8">
             {slides[currentSlide].content}
           </p>
         </div>
@@ -109,7 +136,9 @@ function PresentationPortal({
       {/* Navigation Arrows */}
       {currentSlide > 0 && (
         <button
-          className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full h-12 w-12 flex items-center justify-center transition-colors"
+          className={`absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full h-12 w-12 flex items-center justify-center transition-all duration-300 ${
+            showControls ? "opacity-100" : "opacity-0"
+          }`}
           onClick={handlePrevSlide}
         >
           <ChevronLeft className="h-8 w-8" />
@@ -118,7 +147,9 @@ function PresentationPortal({
 
       {currentSlide < slides.length - 1 && (
         <button
-          className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full h-12 w-12 flex items-center justify-center transition-colors"
+          className={`absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full h-12 w-12 flex items-center justify-center transition-all duration-300 ${
+            showControls ? "opacity-100" : "opacity-0"
+          }`}
           onClick={handleNextSlide}
         >
           <ChevronRight className="h-8 w-8" />
@@ -140,8 +171,46 @@ function PresentationPortal({
   );
 }
 
-function PitchDeck() {
+interface PitchDeckProps {
+  processId: string;
+}
+
+function PitchDeck({ processId }: PitchDeckProps) {
+  const {
+    processes,
+    updateProcessPosition,
+    maximizeProcess,
+    removeProcess,
+    minimizeProcess,
+  } = useProcesses();
   const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Get the current process using the passed processId
+  const currentProcess = processes.find((p) => p.id === processId);
+
+  const handleClose = () => {
+    if (currentProcess) {
+      removeProcess(currentProcess.id);
+    }
+  };
+
+  const handleMinimize = () => {
+    if (currentProcess) {
+      minimizeProcess(currentProcess.id);
+    }
+  };
+
+  const handleMaximize = () => {
+    if (currentProcess) {
+      maximizeProcess(currentProcess.id);
+    }
+  };
+
+  const handlePositionChange = (x: number, y: number) => {
+    if (currentProcess) {
+      updateProcessPosition(currentProcess.id, x, y);
+    }
+  };
   const [isPresenting, setIsPresenting] = useState(false);
   const [slides] = useState([
     {
@@ -255,9 +324,23 @@ function PitchDeck() {
           document.body
         )}
 
-      <Application className="flex flex-col h-full bg-white text-gray-900">
+      <Application
+        className="flex flex-col h-full bg-white text-gray-900"
+        processId={processId}
+        isResizable={true}
+      >
+        {/* Title Bar */}
+        <TitleBar
+          title="ProtoFrame Pitch Deck"
+          processId={processId}
+          onClose={handleClose}
+          onMinimize={handleMinimize}
+          onMaximize={handleMaximize}
+          onPositionChange={handlePositionChange}
+        />
+
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0">
           <div>
             <h2 className="text-xl font-semibold text-gray-900">
               ProtoFrame Company Pitch
@@ -276,12 +359,12 @@ function PitchDeck() {
         </div>
 
         {/* Slide Grid */}
-        <div className="flex-1 overflow-auto p-6">
-          <div className="grid grid-cols-3 gap-6">
+        <div className="flex-1 overflow-auto p-6 min-h-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {slides.map((slide, index) => (
               <div
                 key={slide.id}
-                className={`aspect-video rounded-lg overflow-hidden cursor-pointer border-2 transition-all hover:scale-105 ${
+                className={`aspect-[16/10] rounded-lg overflow-hidden cursor-pointer border-2 transition-all hover:scale-105 ${
                   currentSlide === index
                     ? "border-pink-500 shadow-lg shadow-pink-500/25"
                     : "border-gray-200 hover:border-purple-400"
@@ -294,7 +377,7 @@ function PitchDeck() {
                   <div className="text-white text-sm font-bold text-center mb-2">
                     {slide.title}
                   </div>
-                  <div className="text-white text-xs opacity-80 text-center leading-tight">
+                  <div className="text-white text-xs opacity-80 text-center leading-tight leading-relaxed">
                     {slide.content}
                   </div>
                 </div>
@@ -304,7 +387,7 @@ function PitchDeck() {
         </div>
 
         {/* Footer */}
-        <div className="h-16 border-t border-gray-200 flex items-center justify-between px-6 bg-gray-50">
+        <div className="h-16 border-t border-gray-200 flex items-center justify-between px-6 bg-gray-50 flex-shrink-0">
           <div className="flex items-center space-x-4">
             <button
               className="px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
