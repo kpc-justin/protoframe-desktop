@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import Application from "./application";
 import TitleBar from "./title-bar";
-import { useProcesses } from "@/context/PFDesktopContext";
+import { useProcesses } from "@/hooks/useProcesses";
 
 // Presentation component that will be rendered in a portal
 function PresentationPortal({
@@ -59,7 +59,7 @@ function PresentationPortal({
   useEffect(() => {
     const hintTimer = setTimeout(() => {
       setShowHints(false);
-    }, 2000); // Hide after 2 seconds
+    }, 1000); // Hide after 2 seconds
 
     return () => clearTimeout(hintTimer);
   }, []);
@@ -73,7 +73,7 @@ function PresentationPortal({
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
         setShowControls(false);
-      }, 3000);
+      }, 2000);
     };
 
     document.addEventListener("mousemove", handleMouseMove);

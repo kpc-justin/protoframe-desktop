@@ -1,7 +1,7 @@
 import React from "react";
 import MacTitleBar from "./(mac)/mac-title-bar";
 import WindowsTitleBar from "./(windows)/windows-title-bar";
-import { useProcesses } from "@/context/PFDesktopContext";
+import { useProcesses } from "@/hooks/useProcesses";
 
 interface TitleBarProps {
   title?: string;

@@ -3,13 +3,17 @@
 import React, { useState, useEffect } from "react";
 import Dock from "@/components/(mac)/dock";
 import Menubar from "@/components/(mac)/menu-bar";
-import { useBackground, useProcesses } from "@/context/PFDesktopContext";
+import SpotlightSearch from "@/components/(mac)/spotlight";
+import { useBackground } from "@/hooks/useBackground";
+import { useProcesses } from "@/hooks/useProcesses";
 import About from "@/components/about";
 import PitchDeck from "@/components/pitch-deck";
+import Share from "@/components/share";
 
 export default function MacPage() {
   const [pageName, setPageName] = useState("Mac Desktop");
   const [focusedApp, setFocusedApp] = useState<string | null>(null);
+  const [showSpotlight, setShowSpotlight] = useState(false);
 
   const { getBackgroundStyle, getBackgroundImage } = useBackground();
   const {
@@ -50,6 +54,9 @@ export default function MacPage() {
       case "pitch-deck":
         component = <PitchDeck processId={appId} />;
         break;
+      case "share":
+        component = <Share processId={appId} />;
+        break;
       default:
         component = (
           <div className="p-8 text-center h-full flex items-center justify-center">
@@ -80,8 +87,11 @@ export default function MacPage() {
   };
 
   const handleSearchClick = () => {
-    // Handle search functionality
-    console.log("Search clicked");
+    setShowSpotlight(true);
+  };
+
+  const handleSpotlightClose = () => {
+    setShowSpotlight(false);
   };
 
   const handleCloseApp = (appId: string) => {
@@ -132,7 +142,7 @@ export default function MacPage() {
         onOpenApp={handleOpenApp}
         focusedApp={focusedApp}
         appConfigs={{}}
-        onSearchClick={() => {}}
+        onSearchClick={handleSearchClick}
       />
 
       {/* Main Content Area */}
@@ -160,6 +170,14 @@ export default function MacPage() {
 
       {/* Dock at Bottom */}
       <Dock onOpenApp={handleOpenApp} />
+
+      {/* Spotlight Search */}
+      <SpotlightSearch
+        onClose={handleSpotlightClose}
+        onNavigate={() => {}}
+        onOpenApp={handleOpenApp}
+        isOpen={showSpotlight}
+      />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { Search, Volume2 } from "lucide-react";
-import { useState } from "react";
+import { Search } from "lucide-react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useProcesses } from "@/context/PFDesktopContext";
+import { useProcesses } from "@/hooks/useProcesses";
+import AudioControl from "@/components/audio-control";
 
 interface MenubarProps {
   onStartClick: () => void;
@@ -27,15 +28,19 @@ export default function Menubar({
   appConfigs,
 }: MenubarProps) {
   const { processes, hasFullscreenWindow } = useProcesses();
-  const [showVolumePopup, setShowVolumePopup] = useState(false);
 
-  const handleVolumeClick = () => {
-    setShowVolumePopup(!showVolumePopup);
-  };
+  // Add keyboard shortcut listener for Cmd+K
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        onSearchClick();
+      }
+    };
 
-  const handleCloseVolumePopup = () => {
-    setShowVolumePopup(false);
-  };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onSearchClick]);
 
   // Get the focused app's menu items
   const getFocusedAppMenus = () => {
@@ -109,9 +114,7 @@ export default function Menubar({
 
   return (
     <div
-      className={`h-6 bg-black/30 backdrop-blur-xl border-b border-white/10 flex items-center px-4 text-white text-sm fixed top-0 left-0 right-0 ${
-        hasFullscreenWindow() ? "z-[9998]" : "z-[9999]"
-      }`}
+      className={`h-6 bg-black/30 backdrop-blur-xl border-b border-white/10 flex items-center px-4 text-white text-sm fixed top-0 left-0 right-0 z-[1000]`}
     >
       <div className="flex items-center space-x-6">
         <div className="flex items-center space-x-1">
@@ -134,52 +137,23 @@ export default function Menubar({
         <button
           className="h-5 w-5 p-0 hover:bg-white/10 rounded flex items-center justify-center"
           onClick={onSearchClick}
-          title="Spotlight Search (⌘Space)"
+          title="Spotlight Search (⌘K)"
         >
           <Search className="h-4 w-4" />
         </button>
-        <div className="relative">
-          <button
-            className="h-5 w-5 p-0 hover:bg-white/10 rounded flex items-center justify-center"
-            onClick={handleVolumeClick}
-          >
-            <Volume2 className="h-4 w-4" />
-          </button>
-          {showVolumePopup && (
-            <div
-              className={`absolute top-full right-0 mt-2 bg-black/80 border border-white/20 rounded-lg p-4 min-w-[200px] ${
-                hasFullscreenWindow() ? "z-[9999]" : "z-[10000]"
-              }`}
-            >
-              <div className="text-sm mb-2">Volume</div>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                defaultValue="50"
-                className="w-full accent-blue-500"
-              />
-              <button
-                onClick={handleCloseVolumePopup}
-                className="absolute top-2 right-2 text-white/60 hover:text-white"
-              >
-                ×
-              </button>
-            </div>
-          )}
-        </div>
+
+        {/* Volume Control */}
+        <AudioControl
+          buttonClassName="h-5 w-5 p-0"
+          popupClassName="bg-black/80 border-white/20"
+        />
+
         <div className="text-xs">
           {new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
             hour12: true,
           })}
-        </div>
-        <div
-          className="text-xs text-white/60 ml-2"
-          title="⌘⇧V to bring window into view"
-        >
-          ⌘⇧V
         </div>
       </div>
     </div>

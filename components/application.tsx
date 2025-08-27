@@ -1,5 +1,5 @@
 import React, { ReactNode, useRef, useEffect } from "react";
-import { useProcesses } from "@/context/PFDesktopContext";
+import { useProcesses } from "@/hooks/useProcesses";
 
 interface ApplicationProps {
   children: ReactNode;
@@ -20,6 +20,7 @@ function Application({
   const isResizing = useRef(false);
   const resizeDirection = useRef<string>("");
   const initialSize = useRef({ width: 0, height: 0 });
+  const initialWindowPosition = useRef({ x: 0, y: 0 });
   const initialMousePos = useRef({ x: 0, y: 0 });
   const lastUpdateTime = useRef(0);
 
@@ -60,16 +61,17 @@ function Application({
     // Calculate new dimensions and position based on resize direction
     let newWidth = initialSize.current.width;
     let newHeight = initialSize.current.height;
-    let newPosition = { ...processPosition };
+    let newX = initialWindowPosition.current.x;
+    let newY = initialWindowPosition.current.y;
 
     if (
       resizeDirection.current === "nw" ||
       resizeDirection.current === "w" ||
       resizeDirection.current === "sw"
     ) {
-      // Left edge affects width and x position - left edge follows mouse, right edge stays put
+      // Left edge affects width and x position
       newWidth = Math.max(400, initialSize.current.width - deltaX);
-      newPosition.x = processPosition.x + deltaX; // Move left edge by deltaX
+      newX = initialWindowPosition.current.x + deltaX;
     } else if (
       resizeDirection.current === "ne" ||
       resizeDirection.current === "e" ||
@@ -84,9 +86,9 @@ function Application({
       resizeDirection.current === "n" ||
       resizeDirection.current === "ne"
     ) {
-      // Top edge affects height and y position - top edge follows mouse, bottom edge stays put
+      // Top edge affects height and y position
       newHeight = Math.max(300, initialSize.current.height - deltaY);
-      newPosition.y = processPosition.y + deltaY; // Move top edge by deltaY
+      newY = initialWindowPosition.current.y + deltaY;
     } else if (
       resizeDirection.current === "sw" ||
       resizeDirection.current === "s" ||
@@ -96,17 +98,18 @@ function Application({
       newHeight = Math.max(300, initialSize.current.height + deltaY);
     }
 
-    // Update the process size and position
+    // Update both size and position during resize for smooth operation
     if (updateProcessSize) {
       updateProcessSize(processId, newWidth, newHeight);
     }
     if (updateProcessPosition) {
-      updateProcessPosition(processId, newPosition.x, newPosition.y);
+      updateProcessPosition(processId, newX, newY);
     }
   };
 
   const handleMouseUp = () => {
     isResizing.current = false;
+    resizeDirection.current = "";
   };
 
   // Set up and clean up event listeners properly
@@ -136,8 +139,14 @@ function Application({
 
     isResizing.current = true;
     resizeDirection.current = direction;
-    initialSize.current = { ...processSize };
-    initialMousePos.current = { x: e.clientX, y: e.clientY };
+
+    // Get current size and position from context, not local state
+    const currentProcess = processes.find((p) => p.id === processId);
+    if (currentProcess) {
+      initialSize.current = { ...currentProcess.size };
+      initialWindowPosition.current = { ...currentProcess.position };
+      initialMousePos.current = { x: e.clientX, y: e.clientY };
+    }
   };
 
   return (

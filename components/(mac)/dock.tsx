@@ -1,7 +1,7 @@
 "use client";
 
 import { Folder, Settings, Trash2 } from "lucide-react";
-import { useProcesses } from "@/context/PFDesktopContext";
+import { useProcesses } from "@/hooks/useProcesses";
 
 interface DockProps {
   onOpenApp: (appId: string, appName: string) => void;
@@ -84,9 +84,7 @@ export default function Dock({ onOpenApp }: DockProps) {
 
   return (
     <div
-      className={`fixed bottom-4 left-1/2 transform -translate-x-1/2 ${
-        hasFullscreenWindow() ? "z-[9998]" : "z-[9999]"
-      }`}
+      className={`fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[1000]`}
     >
       <div className="bg-black/20 backdrop-blur-xl rounded-2xl border border-white/20 px-3 py-2 shadow-2xl">
         <div className="flex items-center space-x-2">

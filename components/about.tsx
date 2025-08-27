@@ -4,7 +4,7 @@ import React from "react";
 import { Monitor, Zap, Users, Globe } from "lucide-react";
 import Application from "./application";
 import TitleBar from "./title-bar";
-import { useProcesses } from "@/context/PFDesktopContext";
+import { useProcesses } from "@/hooks/useProcesses";
 
 interface AboutProps {
   processId: string;

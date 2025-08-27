@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
-import { Search, Folder, Settings, Volume2, Presentation } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Search, Folder, Settings, Presentation } from "lucide-react";
 import Link from "next/link";
-import { useProcesses } from "@/context/PFDesktopContext";
+import { useProcesses } from "@/hooks/useProcesses";
+import StartMenu from "./start-menu";
+import AudioControl from "@/components/audio-control";
 
 interface TaskBarProps {
   onStartClick: () => void;
@@ -25,12 +27,25 @@ const TaskBar: React.FC<TaskBarProps> = ({
   const { processes, hasFullscreenWindow, restoreProcess, focusProcess } =
     useProcesses();
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [showVolumePopup, setShowVolumePopup] = useState(false);
+  const [showStartMenu, setShowStartMenu] = useState(false);
 
   // Update time every second
   React.useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  // Add keyboard shortcut listener for Ctrl+K
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+        e.preventDefault();
+        setShowStartMenu(true);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   const formatTime = (date: Date) => {
@@ -49,8 +64,25 @@ const TaskBar: React.FC<TaskBarProps> = ({
     });
   };
 
-  const handleVolumeClick = () => {
-    setShowVolumePopup(!showVolumePopup);
+  const handleStartClick = () => {
+    setShowStartMenu(!showStartMenu);
+  };
+
+  const handleStartMenuClose = () => {
+    setShowStartMenu(false);
+  };
+
+  const handleStartMenuNavigate = (path: string, pageName: string) => {
+    // Handle navigation if needed
+    console.log("Navigate to:", path, pageName);
+  };
+
+  const handleStartMenuOpenApp = (appId: string, appName: string) => {
+    onOpenApp(appId, appName);
+  };
+
+  const handleSearchClick = () => {
+    setShowStartMenu(true);
   };
 
   const handleWindowClick = (processId: string) => {
@@ -111,148 +143,122 @@ const TaskBar: React.FC<TaskBarProps> = ({
             P
           </div>
         );
+      case "share":
+        return (
+          <div className="h-3 w-3 bg-gradient-to-br from-blue-500 to-purple-600 rounded-sm flex items-center justify-center text-white text-xs">
+            📡
+          </div>
+        );
       default:
         return <div className="h-3 w-3 bg-gray-400 rounded-sm"></div>;
     }
   };
 
   return (
-    <div
-      className={`h-12 bg-[#202020]/85 backdrop-blur-md border-t border-[#303030] flex items-center px-2 text-white relative ${
-        hasFullscreenWindow() ? "z-[9998]" : "z-[9999]"
-      }`}
-    >
-      {/* ProtoFrame Logo - Home Link */}
-      <Link
-        href="/mac"
-        className="mr-4 flex items-center hover:opacity-80 transition-opacity"
+    <>
+      <div
+        className={`h-12 bg-[#202020]/85 backdrop-blur-md border-t border-[#303030] flex items-center px-2 text-white relative z-[1000]`}
       >
-        <img
-          src="/protoframe-dark.png"
-          alt="ProtoFrame"
-          className="h-6 w-auto"
-        />
-      </Link>
-
-      {/* Main Controls */}
-      <div className="flex-1 flex items-center justify-center gap-1">
-        {/* Start Button */}
-        <button
-          className={`rounded-md hover:bg-white/20 ${
-            startActive ? "bg-black/10" : ""
-          } flex items-center justify-center w-8 h-8 transition-colors`}
-          onClick={onStartClick}
+        {/* ProtoFrame Logo - Home Link */}
+        <Link
+          href="/mac"
+          className="mr-4 flex items-center hover:opacity-80 transition-opacity"
         >
-          <div className="w-6 h-6 flex items-center justify-center">
-            <img
-              src="/protoframe-brandmark.png"
-              alt="Start"
-              className="max-h-full max-w-full object-contain"
-            />
-          </div>
-        </button>
+          <img
+            src="/protoframe-dark.png"
+            alt="ProtoFrame"
+            className="h-6 w-auto"
+          />
+        </Link>
 
-        {/* Search Button */}
-        <button
-          className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
-          onClick={onSearchClick}
-        >
-          <Search className="h-5 w-5" />
-        </button>
-
-        {/* Divider */}
-        <div className="h-6 mx-1 border-r border-gray-500"></div>
-
-        {/* File Explorer */}
-        <button
-          className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
-          onClick={() => handleDockAppClick("file-explorer")}
-        >
-          <Folder className="h-5 w-5" />
-        </button>
-
-        {/* Pitch Deck */}
-        <button
-          className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
-          onClick={() => handleDockAppClick("pitch-deck")}
-          title="Pitch Deck"
-        >
-          <div className="h-5 w-5 bg-gradient-to-br from-orange-400 to-red-500 rounded flex items-center justify-center text-white text-xs font-bold">
-            P
-          </div>
-        </button>
-
-        {/* Settings */}
-        <button
-          className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
-          onClick={() => handleDockAppClick("settings")}
-        >
-          <Settings className="h-5 w-5" />
-        </button>
-
-        {/* Open Windows */}
-        {processes.map((process) => (
+        {/* Main Controls */}
+        <div className="flex-1 flex items-center justify-center gap-1">
+          {/* Start Button */}
           <button
-            key={process.id}
-            className="rounded-md hover:bg-white/20 bg-black/5 flex items-center justify-center w-8 h-8 transition-colors"
-            onClick={() => handleWindowClick(process.id)}
-            title={process.title}
+            className={`rounded-md hover:bg-white/20 ${
+              showStartMenu ? "bg-black/10" : ""
+            } flex items-center justify-center w-8 h-8 transition-colors`}
+            onClick={handleStartClick}
           >
-            <div className="h-5 w-5 flex items-center justify-center">
-              {getWindowIcon(process.id)}
-            </div>
-          </button>
-        ))}
-      </div>
-
-      {/* System Tray */}
-      <div className="flex items-center gap-2">
-        {/* Volume Control */}
-        <div className="relative">
-          <button
-            className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
-            onClick={handleVolumeClick}
-          >
-            <Volume2 className="h-4 w-4" />
-          </button>
-
-          {showVolumePopup && (
-            <div
-              className={`absolute bottom-full right-0 mb-2 bg-[#202020] border border-[#303030] rounded-lg p-4 min-w-[200px] ${
-                hasFullscreenWindow() ? "z-[9999]" : "z-[10000]"
-              }`}
-            >
-              <div className="text-sm mb-2">Volume</div>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                defaultValue="50"
-                className="w-full accent-blue-500"
+            <div className="w-6 h-6 flex items-center justify-center">
+              <img
+                src="/protoframe-brandmark.png"
+                alt="Start"
+                className="max-h-full max-w-full object-contain"
               />
             </div>
-          )}
+          </button>
+
+          {/* Search Button */}
+          <button
+            className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
+            onClick={handleSearchClick}
+            title="Start Menu (Ctrl+K)"
+          >
+            <Search className="h-5 w-5" />
+          </button>
+
+          {/* Divider */}
+          <div className="h-6 mx-1 border-r border-gray-500"></div>
+
+          {/* File Explorer */}
+          <button
+            className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
+            onClick={() => handleDockAppClick("file-explorer")}
+          >
+            <Folder className="h-5 w-5" />
+          </button>
+
+          {/* Settings */}
+          <button
+            className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
+            onClick={() => handleDockAppClick("settings")}
+          >
+            <Settings className="h-5 w-5" />
+          </button>
+
+          {/* Open Windows */}
+          {processes.map((process) => (
+            <button
+              key={process.id}
+              className="rounded-md hover:bg-white/20 bg-black/5 flex items-center justify-center w-8 h-8 transition-colors"
+              onClick={() => handleWindowClick(process.id)}
+              title={process.title}
+            >
+              <div className="h-5 w-5 flex items-center justify-center">
+                {getWindowIcon(process.id)}
+              </div>
+            </button>
+          ))}
         </div>
 
-        {/* Clock */}
-        <button className="rounded-md hover:bg-white/20 flex flex-col items-center justify-center px-3 h-8 transition-colors">
-          <div className="text-xs font-medium leading-none">
-            {formatTime(currentTime)}
-          </div>
-          <div className="text-xs opacity-80 leading-none">
-            {formatDate(currentTime)}
-          </div>
-        </button>
+        {/* System Tray */}
+        <div className="flex items-center gap-2">
+          {/* Volume Control */}
+          <AudioControl buttonClassName="w-8 h-8" />
 
-        {/* Keyboard Shortcut Indicator */}
-        <div
-          className="rounded-md bg-black/20 flex items-center justify-center px-2 h-8 text-xs opacity-60 cursor-help"
-          title="Ctrl+Shift+V to bring window into view"
-        >
-          Ctrl+Shift+V
+          {/* Clock */}
+          <button className="rounded-md hover:bg-white/20 flex flex-col items-center justify-center px-3 h-8 transition-colors">
+            <div className="text-xs font-medium leading-none">
+              {formatTime(currentTime)}
+            </div>
+            <div className="text-xs opacity-80 leading-none">
+              {formatDate(currentTime)}
+            </div>
+          </button>
         </div>
       </div>
-    </div>
+
+      {/* Start Menu */}
+      {showStartMenu && (
+        <StartMenu
+          onClose={handleStartMenuClose}
+          onNavigate={handleStartMenuNavigate}
+          onOpenApp={handleStartMenuOpenApp}
+          focusSearch={true}
+        />
+      )}
+    </>
   );
 };
 

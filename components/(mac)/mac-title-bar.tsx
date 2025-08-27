@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from "react";
 import Link from "next/link";
-import { useProcesses } from "@/context/PFDesktopContext";
+import { useProcesses } from "@/hooks/useProcesses";
 
 interface MacTitleBarProps {
   title?: string;

@@ -84,7 +84,7 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     "/space-wallpaper.png"
   );
   const [processes, setProcesses] = useState<Process[]>([]);
-  const [nextZIndex, setNextZIndex] = useState(10000);
+  const [nextZIndex, setNextZIndex] = useState(100);
 
   // Process management functions
   const addProcess = useCallback(
@@ -106,11 +106,25 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
   const focusProcess = useCallback(
     (id: string) => {
       setProcesses((prev) =>
-        prev.map((p) => ({
-          ...p,
-          isFocused: p.id === id,
-          zIndex: p.id === id ? nextZIndex : p.zIndex,
-        }))
+        prev.map((p) => {
+          let newZIndex = p.zIndex;
+
+          if (p.id === id) {
+            // If the app is fullscreen, keep the fullscreen z-index
+            if (p.isMaximized) {
+              newZIndex = 2000; // Fullscreen z-index
+            } else {
+              // Regular apps get next available z-index
+              newZIndex = nextZIndex;
+            }
+          }
+
+          return {
+            ...p,
+            isFocused: p.id === id,
+            zIndex: newZIndex,
+          };
+        })
       );
       setNextZIndex((prev) => prev + 1);
     },
@@ -150,7 +164,7 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
                 isMaximized: true,
                 size: { width: window.innerWidth, height: window.innerHeight },
                 position: { x: 0, y: 0 },
-                zIndex: 100000, // Special z-index for fullscreen windows
+                zIndex: 2000, // Fullscreen z-index
               };
             }
           }
@@ -223,7 +237,7 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
           }
 
           // Preserve fullscreen z-index if the window is maximized
-          const newZIndex = p.isMaximized ? 100000 : p.zIndex;
+          const newZIndex = p.isMaximized ? 2000 : p.zIndex;
 
           return { ...p, position: { x: newX, y: newY }, zIndex: newZIndex };
         }
@@ -301,94 +315,4 @@ export function useDesktop() {
     throw new Error("useDesktop must be used within a DesktopProvider");
   }
   return context;
-}
-
-// Hook specifically for background management
-export function useBackground() {
-  const {
-    background,
-    setBackground,
-    customBackgroundUrl,
-    setCustomBackgroundUrl,
-  } = useDesktop();
-
-  const getBackgroundStyle = () => {
-    switch (background) {
-      case "dark":
-        return "bg-gray-900";
-      case "light":
-        return "bg-gray-100";
-      case "custom":
-        return customBackgroundUrl
-          ? `bg-cover bg-center bg-no-repeat`
-          : "bg-gray-800";
-      default:
-        return customBackgroundUrl
-          ? `bg-cover bg-center bg-no-repeat`
-          : "bg-gray-800";
-    }
-  };
-
-  const getBackgroundImage = () => {
-    if (
-      (background === "custom" || background === "default") &&
-      customBackgroundUrl
-    ) {
-      return {
-        backgroundImage: `url(${customBackgroundUrl})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      };
-    }
-    return {};
-  };
-
-  return {
-    background,
-    setBackground,
-    customBackgroundUrl,
-    setCustomBackgroundUrl,
-    getBackgroundStyle,
-    getBackgroundImage,
-  };
-}
-
-// Hook specifically for process management
-export function useProcesses() {
-  const {
-    osType,
-    setOSType,
-    processes,
-    addProcess,
-    removeProcess,
-    focusProcess,
-    minimizeProcess,
-    restoreProcess,
-    maximizeProcess,
-    updateProcess,
-    updateProcessPosition,
-    updateProcessSize,
-    getNextZIndex,
-    bringWindowIntoView,
-    hasFullscreenWindow,
-  } = useDesktop();
-
-  return {
-    osType,
-    setOSType,
-    processes,
-    addProcess,
-    removeProcess,
-    focusProcess,
-    minimizeProcess,
-    restoreProcess,
-    maximizeProcess,
-    updateProcess,
-    updateProcessPosition,
-    updateProcessSize,
-    getNextZIndex,
-    bringWindowIntoView,
-    hasFullscreenWindow,
-  };
 }

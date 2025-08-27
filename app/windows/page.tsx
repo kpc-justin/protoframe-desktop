@@ -2,9 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import TaskBar from "@/components/(windows)/task-bar";
-import { useBackground, useProcesses } from "@/context/PFDesktopContext";
+import { useBackground } from "@/hooks/useBackground";
+import { useProcesses } from "@/hooks/useProcesses";
 import About from "@/components/about";
 import PitchDeck from "@/components/pitch-deck";
+import Share from "@/components/share";
 
 export default function WindowsPage() {
   const [pageName, setPageName] = useState("Windows Desktop");
@@ -48,6 +50,9 @@ export default function WindowsPage() {
         break;
       case "pitch-deck":
         component = <PitchDeck processId={appId} />;
+        break;
+      case "share":
+        component = <Share processId={appId} />;
         break;
       default:
         component = (
