@@ -25,9 +25,8 @@ function Share({ processId }: ShareProps) {
   const {
     processes,
     updateProcessPosition,
-    maximizeProcess,
+    setProcessVisibility,
     removeProcess,
-    minimizeProcess,
   } = useProcesses();
 
   const [copied, setCopied] = useState(false);
@@ -43,18 +42,6 @@ function Share({ processId }: ShareProps) {
   const handleClose = () => {
     if (currentProcess) {
       removeProcess(currentProcess.id);
-    }
-  };
-
-  const handleMinimize = () => {
-    if (currentProcess) {
-      minimizeProcess(currentProcess.id);
-    }
-  };
-
-  const handleMaximize = () => {
-    if (currentProcess) {
-      maximizeProcess(currentProcess.id);
     }
   };
 
@@ -125,8 +112,6 @@ function Share({ processId }: ShareProps) {
         title="Share Prototype"
         processId={processId}
         onClose={handleClose}
-        onMinimize={handleMinimize}
-        onMaximize={handleMaximize}
         onPositionChange={handlePositionChange}
       />
 

@@ -126,7 +126,7 @@ function Application({
   }, [isResizable]);
 
   const handleResizeStart = (e: React.MouseEvent, direction: string) => {
-    // Disable resizing for fullscreen windows
+    // Disable resizing for fullscreen or presentation mode windows
     if (!isResizable || isResizing.current || hasFullscreenWindow()) return;
 
     e.preventDefault();

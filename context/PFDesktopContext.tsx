@@ -17,6 +17,13 @@ export type BackgroundOption = "default" | "dark" | "light" | "custom";
 // OS type
 export type OSType = "mac" | "windows";
 
+// Visibility modes for processes
+export type VisibilityMode =
+  | "minimized"
+  | "normal"
+  | "fullscreen"
+  | "presentation";
+
 // Process/App types
 export interface Process {
   id: string;
@@ -24,8 +31,7 @@ export interface Process {
   type: "app" | "window";
   component: ReactNode;
   isFocused: boolean;
-  isMinimized: boolean;
-  isMaximized: boolean;
+  visibilityMode: VisibilityMode;
   zIndex: number;
   position: { x: number; y: number };
   size: { width: number; height: number };
@@ -55,9 +61,7 @@ interface DesktopContextType {
   addProcess: (process: Omit<Process, "zIndex">) => void;
   removeProcess: (id: string) => void;
   focusProcess: (id: string) => void;
-  minimizeProcess: (id: string) => void;
-  restoreProcess: (id: string) => void;
-  maximizeProcess: (id: string) => void;
+  setProcessVisibility: (id: string, mode: VisibilityMode) => void;
   updateProcess: (id: string, updates: Partial<Process>) => void;
   updateProcessPosition: (id: string, x: number, y: number) => void;
   updateProcessSize: (id: string, width: number, height: number) => void;
@@ -110,9 +114,11 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
           let newZIndex = p.zIndex;
 
           if (p.id === id) {
-            // If the app is fullscreen, keep the fullscreen z-index
-            if (p.isMaximized) {
+            // If the app is in fullscreen or presentation mode, keep the appropriate z-index
+            if (p.visibilityMode === "fullscreen") {
               newZIndex = 2000; // Fullscreen z-index
+            } else if (p.visibilityMode === "presentation") {
+              newZIndex = 3000; // Presentation z-index
             } else {
               // Regular apps get next available z-index
               newZIndex = nextZIndex;
@@ -131,47 +137,54 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     [nextZIndex]
   );
 
-  const minimizeProcess = useCallback((id: string) => {
-    setProcesses((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, isMinimized: true } : p))
-    );
-  }, []);
-
-  const restoreProcess = useCallback((id: string) => {
-    setProcesses((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, isMinimized: false } : p))
-    );
-  }, []);
-
-  const maximizeProcess = useCallback(
-    (id: string) => {
+  const setProcessVisibility = useCallback(
+    (id: string, mode: VisibilityMode) => {
       setProcesses((prev) =>
         prev.map((p) => {
           if (p.id === id) {
-            if (p.isMaximized) {
-              // Restore to default size and position
-              return {
-                ...p,
-                isMaximized: false,
-                size: p.defaultSize,
-                position: p.defaultPosition,
-                zIndex: nextZIndex, // Give it a new z-index when restored
-              };
-            } else {
-              // Maximize to full screen with highest z-index
-              return {
-                ...p,
-                isMaximized: true,
-                size: { width: window.innerWidth, height: window.innerHeight },
-                position: { x: 0, y: 0 },
-                zIndex: 2000, // Fullscreen z-index
-              };
+            let newZIndex = p.zIndex;
+            let newSize = p.size;
+            let newPosition = p.position;
+
+            switch (mode) {
+              case "minimized":
+                newZIndex = 0; // Will be hidden with CSS display: none
+                break;
+              case "normal":
+                newZIndex = nextZIndex;
+                newSize = p.defaultSize;
+                newPosition = p.defaultPosition;
+                break;
+              case "fullscreen":
+                newZIndex = 2000;
+                newSize = {
+                  width: window.innerWidth,
+                  height: window.innerHeight,
+                };
+                newPosition = { x: 0, y: 0 };
+                break;
+              case "presentation":
+                newZIndex = 3000;
+                newSize = {
+                  width: window.innerWidth,
+                  height: window.innerHeight,
+                };
+                newPosition = { x: 0, y: 0 };
+                break;
             }
+
+            return {
+              ...p,
+              visibilityMode: mode,
+              zIndex: newZIndex,
+              size: newSize,
+              position: newPosition,
+            };
           }
           return p;
         })
       );
-      // Increment z-index counter when maximizing/restoring
+      // Increment z-index counter when changing visibility
       setNextZIndex((prev) => prev + 1);
     },
     [nextZIndex]
@@ -236,8 +249,13 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
             newY = 0;
           }
 
-          // Preserve fullscreen z-index if the window is maximized
-          const newZIndex = p.isMaximized ? 2000 : p.zIndex;
+          // Preserve appropriate z-index based on visibility mode
+          let newZIndex = p.zIndex;
+          if (p.visibilityMode === "fullscreen") {
+            newZIndex = 2000;
+          } else if (p.visibilityMode === "presentation") {
+            newZIndex = 3000;
+          }
 
           return { ...p, position: { x: newX, y: newY }, zIndex: newZIndex };
         }
@@ -246,9 +264,12 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     );
   }, []);
 
-  // Check if any window is currently fullscreen
+  // Check if any window is currently fullscreen or in presentation mode
   const hasFullscreenWindow = useCallback(() => {
-    return processes.some((p) => p.isMaximized);
+    return processes.some(
+      (p) =>
+        p.visibilityMode === "fullscreen" || p.visibilityMode === "presentation"
+    );
   }, [processes]);
 
   // Load fonts dynamically
@@ -291,9 +312,7 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     addProcess,
     removeProcess,
     focusProcess,
-    minimizeProcess,
-    restoreProcess,
-    maximizeProcess,
+    setProcessVisibility,
     updateProcess,
     updateProcessPosition,
     updateProcessSize,

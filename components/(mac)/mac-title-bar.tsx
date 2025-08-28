@@ -2,14 +2,15 @@ import React, { useRef, useEffect } from "react";
 import Link from "next/link";
 import { useProcesses } from "@/hooks/useProcesses";
 
+import { VisibilityMode } from "@/context/PFDesktopContext";
+
 interface MacTitleBarProps {
   title?: string;
   showTrafficLights?: boolean;
   showLogo?: boolean;
   processId?: string;
+  visibilityMode?: VisibilityMode;
   onClose?: () => void;
-  onMinimize?: () => void;
-  onMaximize?: () => void;
   onPositionChange?: (x: number, y: number) => void;
   onResize?: (width: number, height: number) => void;
   initialPosition?: { x: number; y: number };
@@ -21,15 +22,14 @@ function MacTitleBar({
   showTrafficLights = true,
   showLogo = true,
   processId,
+  visibilityMode = "normal",
   onClose,
-  onMinimize,
-  onMaximize,
   onPositionChange,
   onResize,
   initialPosition = { x: 0, y: 0 },
   currentSize = { width: 800, height: 600 },
 }: MacTitleBarProps) {
-  const { hasFullscreenWindow, focusProcess } = useProcesses();
+  const { focusProcess, setProcessVisibility } = useProcesses();
   const titleBarRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const isResizing = useRef(false);
@@ -39,8 +39,13 @@ function MacTitleBar({
   const initialMousePos = useRef({ x: 0, y: 0 });
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    // Disable dragging for fullscreen windows
-    if (!onPositionChange || hasFullscreenWindow()) return;
+    // Disable dragging for fullscreen or presentation mode windows
+    if (
+      !onPositionChange ||
+      visibilityMode === "fullscreen" ||
+      visibilityMode === "presentation"
+    )
+      return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -79,8 +84,13 @@ function MacTitleBar({
   };
 
   const handleResizeStart = (e: React.MouseEvent, direction: string) => {
-    // Disable resizing for fullscreen windows
-    if (!onResize || hasFullscreenWindow()) return;
+    // Disable resizing for fullscreen or presentation mode windows
+    if (
+      !onResize ||
+      visibilityMode === "fullscreen" ||
+      visibilityMode === "presentation"
+    )
+      return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -129,56 +139,72 @@ function MacTitleBar({
         {/* Top-left corner */}
         <div
           className={`absolute top-0 left-0 w-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-nw-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-nw-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "nw")}
         />
         {/* Top edge */}
         <div
           className={`absolute top-0 left-2 right-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-n-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-n-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "n")}
         />
         {/* Top-right corner */}
         <div
           className={`absolute top-0 right-0 w-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-ne-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-ne-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "ne")}
         />
         {/* Right edge */}
         <div
           className={`absolute top-2 right-0 bottom-2 w-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-e-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-e-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "e")}
         />
         {/* Bottom-right corner */}
         <div
           className={`absolute bottom-0 right-0 w-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-se-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-se-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "se")}
         />
         {/* Bottom edge */}
         <div
           className={`absolute bottom-0 left-2 right-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-s-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-s-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "s")}
         />
         {/* Bottom-left corner */}
         <div
           className={`absolute bottom-0 left-0 w-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-sw-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-sw-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "sw")}
         />
         {/* Left edge */}
         <div
           className={`absolute top-2 left-0 bottom-2 w-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-w-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-w-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "w")}
         />
@@ -188,7 +214,7 @@ function MacTitleBar({
       <div
         ref={titleBarRef}
         className={`relative h-6 bg-black/30 backdrop-blur-xl border-b border-white/10 flex items-center px-4 text-white text-sm select-none ${
-          hasFullscreenWindow()
+          visibilityMode === "fullscreen" || visibilityMode === "presentation"
             ? "z-[9997] cursor-default"
             : "z-[9998] cursor-move"
         }`}
@@ -204,13 +230,23 @@ function MacTitleBar({
             />
             <button
               className="h-3 w-3 bg-yellow-500 rounded-full hover:bg-yellow-400 transition-colors"
-              onClick={onMinimize}
+              onClick={() =>
+                processId && setProcessVisibility(processId, "minimized")
+              }
               title="Minimize"
             />
             <button
               className="h-3 w-3 bg-green-500 rounded-full hover:bg-green-600 transition-colors"
-              onClick={onMaximize}
-              title="Maximize"
+              onClick={() => {
+                if (processId) {
+                  if (visibilityMode === "fullscreen") {
+                    setProcessVisibility(processId, "normal");
+                  } else {
+                    setProcessVisibility(processId, "fullscreen");
+                  }
+                }
+              }}
+              title={visibilityMode === "fullscreen" ? "Restore" : "Maximize"}
             />
           </div>
         )}

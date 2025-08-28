@@ -7,6 +7,7 @@ import { useProcesses } from "@/hooks/useProcesses";
 import About from "@/components/about";
 import PitchDeck from "@/components/pitch-deck";
 import Share from "@/components/share";
+import Photos from "@/components/photos";
 
 export default function WindowsPage() {
   const [pageName, setPageName] = useState("Windows Desktop");
@@ -19,7 +20,6 @@ export default function WindowsPage() {
     removeProcess,
     focusProcess,
     updateProcessPosition,
-    maximizeProcess,
     bringWindowIntoView,
     setOSType,
   } = useProcesses();
@@ -54,6 +54,9 @@ export default function WindowsPage() {
       case "share":
         component = <Share processId={appId} />;
         break;
+      case "photos":
+        component = <Photos processId={appId} />;
+        break;
       default:
         component = (
           <div className="p-8 text-center h-full flex items-center justify-center">
@@ -74,8 +77,7 @@ export default function WindowsPage() {
       type: "app",
       component,
       isFocused: true,
-      isMinimized: false,
-      isMaximized: false,
+      visibilityMode: "normal",
       position: { x: 100, y: 100 },
       size: { width: windowWidth, height: windowHeight },
       defaultPosition: { x: 100, y: 100 },
@@ -130,7 +132,9 @@ export default function WindowsPage() {
         {processes.map((process) => (
           <div
             key={process.id}
-            className={`absolute ${process.isMinimized ? "hidden" : ""}`}
+            className={`absolute ${
+              process.visibilityMode === "minimized" ? "hidden" : ""
+            }`}
             style={{
               left: process.position.x,
               top: process.position.y,

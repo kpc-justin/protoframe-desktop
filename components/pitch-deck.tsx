@@ -179,9 +179,8 @@ function PitchDeck({ processId }: PitchDeckProps) {
   const {
     processes,
     updateProcessPosition,
-    maximizeProcess,
+    setProcessVisibility,
     removeProcess,
-    minimizeProcess,
   } = useProcesses();
   const [currentSlide, setCurrentSlide] = useState(0);
 
@@ -191,18 +190,6 @@ function PitchDeck({ processId }: PitchDeckProps) {
   const handleClose = () => {
     if (currentProcess) {
       removeProcess(currentProcess.id);
-    }
-  };
-
-  const handleMinimize = () => {
-    if (currentProcess) {
-      minimizeProcess(currentProcess.id);
-    }
-  };
-
-  const handleMaximize = () => {
-    if (currentProcess) {
-      maximizeProcess(currentProcess.id);
     }
   };
 
@@ -334,8 +321,6 @@ function PitchDeck({ processId }: PitchDeckProps) {
           title="ProtoFrame Pitch Deck"
           processId={processId}
           onClose={handleClose}
-          onMinimize={handleMinimize}
-          onMaximize={handleMaximize}
           onPositionChange={handlePositionChange}
         />
 

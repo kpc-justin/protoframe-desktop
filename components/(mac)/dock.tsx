@@ -8,7 +8,7 @@ interface DockProps {
 }
 
 export default function Dock({ onOpenApp }: DockProps) {
-  const { processes, hasFullscreenWindow, restoreProcess, focusProcess } =
+  const { processes, hasFullscreenWindow, setProcessVisibility, focusProcess } =
     useProcesses();
   // Dock apps configuration
   const dockApps = [
@@ -69,11 +69,17 @@ export default function Dock({ onOpenApp }: DockProps) {
     const process = processes.find((p) => p.id === appId);
 
     if (process) {
-      if (process.isMinimized) {
-        // If minimized, restore it
-        restoreProcess(appId);
+      if (process.visibilityMode === "minimized") {
+        // If minimized, restore it to normal
+        setProcessVisibility(appId, "normal");
+      } else if (
+        process.visibilityMode === "fullscreen" ||
+        process.visibilityMode === "presentation"
+      ) {
+        // If fullscreen/presentation, restore to normal
+        setProcessVisibility(appId, "normal");
       } else {
-        // If not minimized, focus it (bring to front)
+        // If normal, focus it (bring to front)
         focusProcess(appId);
       }
     } else {
@@ -91,7 +97,7 @@ export default function Dock({ onOpenApp }: DockProps) {
           {dockApps.map((app) => {
             const process = processes.find((p) => p.id === app.id);
             const isOpen = !!process;
-            const isMinimized = process?.isMinimized || false;
+            const isMinimized = process?.visibilityMode === "minimized";
 
             return (
               <div key={app.id} className="relative group dock-item">

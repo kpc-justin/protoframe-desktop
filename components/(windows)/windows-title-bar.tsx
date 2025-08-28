@@ -1,15 +1,15 @@
 import React, { useRef, useEffect } from "react";
 import Link from "next/link";
 import { useProcesses } from "@/hooks/useProcesses";
+import { VisibilityMode } from "@/context/PFDesktopContext";
 
 interface WindowsTitleBarProps {
   title?: string;
   showWindowControls?: boolean;
   showLogo?: boolean;
   processId?: string;
+  visibilityMode?: VisibilityMode;
   onClose?: () => void;
-  onMinimize?: () => void;
-  onMaximize?: () => void;
   onPositionChange?: (x: number, y: number) => void;
   onResize?: (width: number, height: number) => void;
   initialPosition?: { x: number; y: number };
@@ -21,15 +21,14 @@ function WindowsTitleBar({
   showWindowControls = true,
   showLogo = true,
   processId,
+  visibilityMode = "normal",
   onClose,
-  onMinimize,
-  onMaximize,
   onPositionChange,
   onResize,
   initialPosition = { x: 0, y: 0 },
   currentSize = { width: 800, height: 600 },
 }: WindowsTitleBarProps) {
-  const { hasFullscreenWindow, focusProcess } = useProcesses();
+  const { focusProcess, setProcessVisibility } = useProcesses();
   const titleBarRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const isResizing = useRef(false);
@@ -39,8 +38,13 @@ function WindowsTitleBar({
   const initialMousePos = useRef({ x: 0, y: 0 });
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    // Disable dragging for fullscreen windows
-    if (!onPositionChange || hasFullscreenWindow()) return;
+    // Disable dragging for fullscreen or presentation mode windows
+    if (
+      !onPositionChange ||
+      visibilityMode === "fullscreen" ||
+      visibilityMode === "presentation"
+    )
+      return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -79,8 +83,13 @@ function WindowsTitleBar({
   };
 
   const handleResizeStart = (e: React.MouseEvent, direction: string) => {
-    // Disable resizing for fullscreen windows
-    if (!onResize || hasFullscreenWindow()) return;
+    // Disable resizing for fullscreen or presentation mode windows
+    if (
+      !onResize ||
+      visibilityMode === "fullscreen" ||
+      visibilityMode === "presentation"
+    )
+      return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -129,56 +138,72 @@ function WindowsTitleBar({
         {/* Top-left corner */}
         <div
           className={`absolute top-0 left-0 w-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-nw-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-nw-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "nw")}
         />
         {/* Top edge */}
         <div
           className={`absolute top-0 left-2 right-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-n-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-n-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "n")}
         />
         {/* Top-right corner */}
         <div
           className={`absolute top-0 right-0 w-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-ne-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-ne-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "ne")}
         />
         {/* Right edge */}
         <div
           className={`absolute top-2 right-0 bottom-2 w-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-e-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-e-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "e")}
         />
         {/* Bottom-right corner */}
         <div
           className={`absolute bottom-0 right-0 w-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-se-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-se-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "se")}
         />
         {/* Bottom edge */}
         <div
           className={`absolute bottom-0 left-2 right-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-s-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-s-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "s")}
         />
         {/* Bottom-left corner */}
         <div
           className={`absolute bottom-0 left-0 w-2 h-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-sw-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-sw-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "sw")}
         />
         {/* Left edge */}
         <div
           className={`absolute top-2 left-0 bottom-2 w-2 pointer-events-auto ${
-            hasFullscreenWindow() ? "cursor-default" : "cursor-w-resize"
+            visibilityMode === "fullscreen" || visibilityMode === "presentation"
+              ? "cursor-default"
+              : "cursor-w-resize"
           }`}
           onMouseDown={(e) => handleResizeStart(e, "w")}
         />
@@ -188,7 +213,7 @@ function WindowsTitleBar({
       <div
         ref={titleBarRef}
         className={`relative h-8 bg-[#202020] border-b border-[#303030] flex items-center px-4 text-white text-sm select-none ${
-          hasFullscreenWindow()
+          visibilityMode === "fullscreen" || visibilityMode === "presentation"
             ? "z-[9997] cursor-default"
             : "z-[9998] cursor-move"
         }`}
@@ -218,17 +243,29 @@ function WindowsTitleBar({
           <div className="flex items-center space-x-1">
             <button
               className="h-6 w-6 hover:bg-[#404040] flex items-center justify-center transition-colors"
-              onClick={onMinimize}
+              onClick={() =>
+                processId && setProcessVisibility(processId, "minimized")
+              }
               title="Minimize"
             >
               <span className="text-xs text-gray-300">─</span>
             </button>
             <button
               className="h-6 w-6 hover:bg-[#404040] flex items-center justify-center transition-colors"
-              onClick={onMaximize}
-              title="Maximize"
+              onClick={() => {
+                if (processId) {
+                  if (visibilityMode === "fullscreen") {
+                    setProcessVisibility(processId, "normal");
+                  } else {
+                    setProcessVisibility(processId, "fullscreen");
+                  }
+                }
+              }}
+              title={visibilityMode === "fullscreen" ? "Restore" : "Maximize"}
             >
-              <span className="text-xs text-gray-300">□</span>
+              <span className="text-xs text-gray-300">
+                {visibilityMode === "fullscreen" ? "❐" : "□"}
+              </span>
             </button>
             <button
               className="h-6 w-6 hover:bg-[#404040] flex items-center justify-center transition-colors"

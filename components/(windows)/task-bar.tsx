@@ -24,7 +24,7 @@ const TaskBar: React.FC<TaskBarProps> = ({
   onOpenApp,
   onSearchClick,
 }) => {
-  const { processes, hasFullscreenWindow, restoreProcess, focusProcess } =
+  const { processes, hasFullscreenWindow, setProcessVisibility, focusProcess } =
     useProcesses();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showStartMenu, setShowStartMenu] = useState(false);
@@ -89,11 +89,17 @@ const TaskBar: React.FC<TaskBarProps> = ({
     const process = processes.find((p) => p.id === processId);
 
     if (process) {
-      if (process.isMinimized) {
-        // If minimized, restore it
-        restoreProcess(processId);
+      if (process.visibilityMode === "minimized") {
+        // If minimized, restore it to normal
+        setProcessVisibility(processId, "normal");
+      } else if (
+        process.visibilityMode === "fullscreen" ||
+        process.visibilityMode === "presentation"
+      ) {
+        // If fullscreen/presentation, restore to normal
+        setProcessVisibility(processId, "normal");
       } else {
-        // If not minimized, focus it (bring to front)
+        // If normal, focus it (bring to front)
         focusProcess(processId);
       }
     }
@@ -103,11 +109,17 @@ const TaskBar: React.FC<TaskBarProps> = ({
     const process = processes.find((p) => p.id === appId);
 
     if (process) {
-      if (process.isMinimized) {
-        // If minimized, restore it
-        restoreProcess(appId);
+      if (process.visibilityMode === "minimized") {
+        // If minimized, restore it to normal
+        setProcessVisibility(appId, "normal");
+      } else if (
+        process.visibilityMode === "fullscreen" ||
+        process.visibilityMode === "presentation"
+      ) {
+        // If fullscreen/presentation, restore to normal
+        setProcessVisibility(appId, "normal");
       } else {
-        // If not minimized, focus it (bring to front)
+        // If normal, focus it (bring to front)
         focusProcess(appId);
       }
     } else {
