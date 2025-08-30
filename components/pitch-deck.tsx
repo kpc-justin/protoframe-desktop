@@ -182,6 +182,7 @@ function PitchDeck({ processId }: PitchDeckProps) {
     setProcessVisibility,
     removeProcess,
   } = useProcesses();
+
   const [currentSlide, setCurrentSlide] = useState(0);
 
   // Get the current process using the passed processId
@@ -312,7 +313,7 @@ function PitchDeck({ processId }: PitchDeckProps) {
         )}
 
       <Application
-        className="flex flex-col h-full bg-white text-gray-900"
+        className="flex flex-col h-full bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100"
         processId={processId}
         isResizable={true}
       >

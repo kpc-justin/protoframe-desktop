@@ -16,6 +16,7 @@ import {
 import Application from "./application";
 import TitleBar from "./title-bar";
 import { useProcesses } from "@/hooks/useProcesses";
+import { useTheme } from "@/hooks/useTheme";
 
 interface ShareProps {
   processId: string;
@@ -103,7 +104,7 @@ function Share({ processId }: ShareProps) {
 
   return (
     <Application
-      className="flex flex-col bg-white text-gray-900 overflow-hidden h-full"
+      className="flex flex-col overflow-hidden h-full bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100"
       processId={processId}
       isResizable={true}
     >

@@ -6,13 +6,25 @@ import React, {
   useState,
   ReactNode,
   useCallback,
+  useEffect,
 } from "react";
 
 // Font options including dyslexia-friendly fonts
-export type FontOption = "inter" | "opendyslexic" | "comic-sans" | "arial";
+export type FontOption = "inter" | "opendyslexic" | "ibm-plex-mono" | "arial";
 
 // Background options
-export type BackgroundOption = "default" | "dark" | "light" | "custom";
+export type BackgroundOption = string;
+
+// Accent color options
+export type AccentColor =
+  | "blue"
+  | "purple"
+  | "green"
+  | "red"
+  | "yellow"
+  | "pink"
+  | "indigo"
+  | "gray";
 
 // OS type
 export type OSType = "mac" | "windows";
@@ -43,6 +55,7 @@ interface DesktopContextType {
   // OS type
   osType: OSType;
   setOSType: (os: OSType) => void;
+  switchOS: (os: OSType) => void;
 
   // Accessibility Controls
   zoomFactor: number;
@@ -55,6 +68,14 @@ interface DesktopContextType {
   setBackground: (background: BackgroundOption) => void;
   customBackgroundUrl: string | null;
   setCustomBackgroundUrl: (url: string | null) => void;
+
+  // Accent Color
+  accentColor: AccentColor;
+  setAccentColor: (color: AccentColor) => void;
+
+  // Spotlight Management
+  showSpotlight: boolean;
+  setShowSpotlight: (show: boolean) => void;
 
   // Process Management
   processes: Process[];
@@ -73,7 +94,9 @@ interface DesktopContextType {
   loadFont: (font: FontOption) => void;
 }
 
-const DesktopContext = createContext<DesktopContextType | undefined>(undefined);
+export const DesktopContext = createContext<DesktopContextType | undefined>(
+  undefined
+);
 
 interface DesktopProviderProps {
   children: ReactNode;
@@ -81,14 +104,92 @@ interface DesktopProviderProps {
 
 export function DesktopProvider({ children }: DesktopProviderProps) {
   const [osType, setOSType] = useState<OSType>("mac");
+
+  // Custom OS switching function that updates process components
+  const switchOS = useCallback(async (newOS: OSType) => {
+    setOSType(newOS);
+
+    // Update existing processes to use the new OS components
+    setProcesses((prevProcesses) => {
+      return prevProcesses.map((process) => {
+        // Only update system apps that have OS-specific versions
+        if (process.id === "file-explorer" || process.id === "settings") {
+          // Dynamically import the appropriate component for the new OS
+          let newComponent: ReactNode;
+
+          if (newOS === "windows") {
+            if (process.id === "file-explorer") {
+              import("@/components/(windows)/file-explorer").then((module) => {
+                // Update the process with the new component
+                updateProcess(process.id, {
+                  component: React.createElement(module.default, {
+                    processId: process.id,
+                  }),
+                });
+              });
+            } else if (process.id === "settings") {
+              import("@/components/(windows)/settings").then((module) => {
+                updateProcess(process.id, {
+                  component: React.createElement(module.default, {
+                    processId: process.id,
+                  }),
+                });
+              });
+            }
+          } else if (newOS === "mac") {
+            if (process.id === "file-explorer") {
+              import("@/components/(mac)/file-explorer").then((module) => {
+                updateProcess(process.id, {
+                  component: React.createElement(module.default, {
+                    processId: process.id,
+                  }),
+                });
+              });
+            } else if (process.id === "settings") {
+              import("@/components/(mac)/settings").then((module) => {
+                updateProcess(process.id, {
+                  component: React.createElement(module.default, {
+                    processId: process.id,
+                  }),
+                });
+              });
+            }
+          }
+        }
+
+        return process;
+      });
+    });
+  }, []);
   const [zoomFactor, setZoomFactor] = useState(1);
   const [font, setFont] = useState<FontOption>("inter");
-  const [background, setBackground] = useState<BackgroundOption>("default");
+  const [background, setBackground] = useState<BackgroundOption>(
+    "/space-wallpaper.png"
+  );
   const [customBackgroundUrl, setCustomBackgroundUrl] = useState<string | null>(
     "/space-wallpaper.png"
   );
+  const [accentColor, setAccentColor] = useState<AccentColor>("blue");
+  const [showSpotlight, setShowSpotlight] = useState(false);
   const [processes, setProcesses] = useState<Process[]>([]);
   const [nextZIndex, setNextZIndex] = useState(100);
+
+  // Apply font on mount
+  useEffect(() => {
+    loadFont(font);
+  }, []);
+
+  // Apply zoom factor to document using CSS custom properties
+  useEffect(() => {
+    const root = document.documentElement;
+
+    // Set CSS custom properties for zoom
+    root.style.setProperty("--zoom-factor", zoomFactor.toString());
+    root.style.setProperty("--zoom-scale", `${zoomFactor}`);
+
+    // Zoom is now applied directly to individual components via CSS classes
+    // No container-level scaling needed
+  }, [zoomFactor]);
 
   // Process management functions
   const addProcess = useCallback(
@@ -199,7 +300,44 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
   const updateProcessPosition = useCallback(
     (id: string, x: number, y: number) => {
       setProcesses((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, position: { x, y } } : p))
+        prev.map((p) => {
+          if (p.id === id) {
+            // Get viewport dimensions
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            // Apply boundary constraints to prevent windows from going off-screen
+            let constrainedX = x;
+            let constrainedY = y;
+
+            // Constrain X position - ensure at least part of the window is visible
+            if (x + p.size.width < 50) {
+              // If window would be mostly off-screen to the left, keep it visible
+              constrainedX = Math.max(-p.size.width + 50, 0);
+            } else if (x > viewportWidth - 50) {
+              // If window would be mostly off-screen to the right, keep it visible
+              constrainedX = Math.min(
+                viewportWidth - 50,
+                viewportWidth - p.size.width
+              );
+            }
+
+            // Constrain Y position - ensure at least part of the window is visible
+            if (y + p.size.height < 50) {
+              // If window would be mostly off-screen to the top, keep it visible
+              constrainedY = Math.max(-p.size.height + 50, 0);
+            } else if (y > viewportHeight - 50) {
+              // If window would be mostly off-screen to the bottom, keep it visible
+              constrainedY = Math.min(
+                viewportHeight - 50,
+                viewportHeight - p.size.height
+              );
+            }
+
+            return { ...p, position: { x: constrainedX, y: constrainedY } };
+          }
+          return p;
+        })
       );
     },
     []
@@ -278,28 +416,131 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     link.rel = "stylesheet";
 
     switch (font) {
-      case "opendyslexic":
-        link.href =
-          "https://fonts.googleapis.com/css2?family=OpenDyslexic:wght@400;700&display=swap";
+      case "inter":
+        // Inter is already loaded by Next.js
         break;
-      case "comic-sans":
-        link.href =
-          "https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap";
+      case "opendyslexic":
+        // Load OpenDyslexic using @font-face
+        const existingOpenDyslexic =
+          document.querySelector("#opendyslexic-font");
+        if (!existingOpenDyslexic) {
+          const style = document.createElement("style");
+          style.id = "opendyslexic-font";
+          style.textContent = `
+            @font-face {
+              font-family: 'OpenDyslexic';
+              src: url('/OpenDyslexic-Regular.otf') format('opentype');
+              font-weight: normal;
+              font-style: normal;
+            }
+            @font-face {
+              font-family: 'OpenDyslexic';
+              src: url('/OpenDyslexic-Bold.otf') format('opentype');
+              font-weight: bold;
+              font-style: normal;
+            }
+            @font-face {
+              font-family: 'OpenDyslexic';
+              src: url('/OpenDyslexic-Italic.otf') format('opentype');
+              font-weight: normal;
+              font-style: italic;
+            }
+            @font-face {
+              font-family: 'OpenDyslexic';
+              src: url('/OpenDyslexic-BoldItalic.otf') format('opentype');
+              font-weight: bold;
+              font-style: italic;
+            }
+          `;
+          document.head.appendChild(style);
+        }
+        break;
+      case "ibm-plex-mono":
+        // Load IBM Plex Mono from Google Fonts
+        const existingIbmPlex = document.querySelector("#ibm-plex-font");
+        if (!existingIbmPlex) {
+          const link = document.createElement("link");
+          link.id = "ibm-plex-font";
+          link.rel = "stylesheet";
+          link.href =
+            "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap";
+          document.head.appendChild(link);
+        }
         break;
       case "arial":
         // Arial is system font, no need to load
-        return;
+        break;
       default:
-        // Inter is already loaded by Next.js
-        return;
+        break;
     }
 
-    document.head.appendChild(link);
+    // Only append link if we have a href (for external fonts)
+    if (link.href) {
+      link.onerror = () => {
+        console.warn(`Failed to load font: ${font}`);
+        // Fallback to Comic Sans if OpenDyslexic fails
+        if (font === "opendyslexic") {
+          const body = document.body;
+          body.style.fontFamily = "Comic Neue, system-ui, sans-serif";
+          document.documentElement.style.fontFamily =
+            "Comic Neue, system-ui, sans-serif";
+        }
+      };
+      document.head.appendChild(link);
+    }
+
+    // Apply the font to the body element
+    const body = document.body;
+    let fontFamily = "";
+
+    switch (font) {
+      case "inter":
+        fontFamily = "Inter, system-ui, sans-serif";
+        break;
+      case "opendyslexic":
+        fontFamily = "OpenDyslexic, 'Comic Neue', system-ui, sans-serif";
+        break;
+      case "ibm-plex-mono":
+        fontFamily = "'IBM Plex Mono', monospace";
+        break;
+      case "arial":
+        fontFamily = "Arial, system-ui, sans-serif";
+        break;
+      default:
+        fontFamily = "Inter, system-ui, sans-serif";
+    }
+
+    body.style.fontFamily = fontFamily;
+
+    // Also apply to html element to ensure it cascades properly
+    document.documentElement.style.fontFamily = fontFamily;
+
+    // Force the font on all elements by adding a CSS class
+    const existingFontClass = document.querySelector(".applied-font");
+    if (existingFontClass) {
+      existingFontClass.remove();
+    }
+
+    const style = document.createElement("style");
+    style.className = "applied-font";
+    style.textContent = `
+      * {
+        font-family: ${fontFamily} !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    console.log(`Font applied: ${font} -> ${fontFamily}`);
+    console.log(`Body font-family: ${body.style.fontFamily}`);
+    console.log(
+      `Computed font-family: ${window.getComputedStyle(body).fontFamily}`
+    );
   }, []);
 
   const value: DesktopContextType = {
     osType,
     setOSType,
+    switchOS,
     zoomFactor,
     setZoomFactor,
     font,
@@ -308,6 +549,10 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     setBackground,
     customBackgroundUrl,
     setCustomBackgroundUrl,
+    accentColor,
+    setAccentColor,
+    showSpotlight,
+    setShowSpotlight,
     processes,
     addProcess,
     removeProcess,
@@ -325,13 +570,4 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
   return (
     <DesktopContext.Provider value={value}>{children}</DesktopContext.Provider>
   );
-}
-
-// Custom hook to use the desktop context
-export function useDesktop() {
-  const context = useContext(DesktopContext);
-  if (context === undefined) {
-    throw new Error("useDesktop must be used within a DesktopProvider");
-  }
-  return context;
 }

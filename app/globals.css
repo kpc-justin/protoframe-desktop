@@ -6,6 +6,10 @@
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: 214, 219, 220;
   --background-end-rgb: 255, 255, 255;
+
+  /* Zoom variables */
+  --zoom-factor: 1;
+  --zoom-scale: 1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -16,6 +20,15 @@
   }
 }
 
+html,
+body {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  width: 100vw;
+}
+
 body {
   color: rgb(var(--foreground-rgb));
   background: linear-gradient(
@@ -24,4 +37,270 @@ body {
       rgb(var(--background-end-rgb))
     )
     rgb(var(--background-start-rgb));
+}
+
+/* Custom scrollbar styles */
+.dark-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark-scrollbar::-webkit-scrollbar-track {
+  background: #2a2a2a;
+}
+
+.dark-scrollbar::-webkit-scrollbar-thumb {
+  background: #444444;
+  border-radius: 4px;
+}
+
+.dark-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #555555;
+}
+
+.light-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.light-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.light-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Custom range slider styling */
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: #3b82f6;
+  cursor: pointer;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.slider::-webkit-slider-thumb:hover {
+  background: #2563eb;
+  transform: scale(1.1);
+}
+
+.slider::-webkit-slider-track {
+  background: #e5e7eb;
+  border-radius: 8px;
+  height: 8px;
+}
+
+.slider::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: #3b82f6;
+  cursor: pointer;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.slider::-moz-range-track {
+  background: #e5e7eb;
+  border-radius: 8px;
+  height: 8px;
+  border: none;
+}
+
+/* Accent color slider variants - higher specificity */
+.slider.slider-blue::-webkit-slider-thumb,
+.slider-blue::-webkit-slider-thumb {
+  background: #3b82f6 !important;
+}
+
+.slider.slider-blue::-webkit-slider-thumb:hover,
+.slider-blue::-webkit-slider-thumb:hover {
+  background: #2563eb !important;
+}
+
+.slider.slider-purple::-webkit-slider-thumb,
+.slider-purple::-webkit-slider-thumb {
+  background: #8b5cf6 !important;
+}
+
+.slider.slider-purple::-webkit-slider-thumb:hover,
+.slider-purple::-webkit-slider-thumb:hover {
+  background: #7c3aed !important;
+}
+
+.slider.slider-green::-webkit-slider-thumb,
+.slider-green::-webkit-slider-thumb {
+  background: #10b981 !important;
+}
+
+.slider.slider-green::-webkit-slider-thumb:hover,
+.slider-green::-webkit-slider-thumb:hover {
+  background: #059669 !important;
+}
+
+.slider.slider-red::-webkit-slider-thumb,
+.slider-red::-webkit-slider-thumb {
+  background: #ef4444 !important;
+}
+
+.slider.slider-red::-webkit-slider-thumb:hover,
+.slider-red::-webkit-slider-thumb:hover {
+  background: #dc2626 !important;
+}
+
+.slider.slider-yellow::-webkit-slider-thumb,
+.slider-yellow::-webkit-slider-thumb {
+  background: #f59e0b !important;
+}
+
+.slider.slider-yellow::-webkit-slider-thumb:hover,
+.slider-yellow::-webkit-slider-thumb:hover {
+  background: #d97706 !important;
+}
+
+.slider.slider-pink::-webkit-slider-thumb,
+.slider-pink::-webkit-slider-thumb {
+  background: #ec4899 !important;
+}
+
+.slider.slider-pink::-webkit-slider-thumb:hover,
+.slider-pink::-webkit-slider-thumb:hover {
+  background: #db2777 !important;
+}
+
+.slider.slider-indigo::-webkit-slider-thumb,
+.slider-indigo::-webkit-slider-thumb {
+  background: #6366f1 !important;
+}
+
+.slider.slider-indigo::-webkit-slider-thumb:hover,
+.slider-indigo::-webkit-slider-thumb:hover {
+  background: #4f46e5 !important;
+}
+
+.slider.slider-gray::-webkit-slider-thumb,
+.slider-gray::-webkit-slider-thumb {
+  background: #6b7280 !important;
+}
+
+.slider.slider-gray::-webkit-slider-thumb:hover,
+.slider-gray::-webkit-slider-thumb:hover {
+  background: #4b5563 !important;
+}
+
+/* Mozilla Firefox support for accent colors - higher specificity */
+.slider.slider-blue::-moz-range-thumb,
+.slider-blue::-moz-range-thumb {
+  background: #3b82f6 !important;
+}
+
+.slider.slider-purple::-moz-range-thumb,
+.slider-purple::-moz-range-thumb {
+  background: #8b5cf6 !important;
+}
+
+.slider.slider-green::-moz-range-thumb,
+.slider-green::-moz-range-thumb {
+  background: #10b981 !important;
+}
+
+.slider.slider-red::-moz-range-thumb,
+.slider-red::-moz-range-thumb {
+  background: #ef4444 !important;
+}
+
+.slider.slider-yellow::-moz-range-thumb,
+.slider-yellow::-moz-range-thumb {
+  background: #f59e0b !important;
+}
+
+.slider.slider-pink::-moz-range-thumb,
+.slider-pink::-moz-range-thumb {
+  background: #ec4899 !important;
+}
+
+.slider.slider-indigo::-moz-range-thumb,
+.slider-indigo::-moz-range-thumb {
+  background: #6366f1 !important;
+}
+
+.slider.slider-gray::-moz-range-thumb,
+.slider-gray::-moz-range-thumb {
+  background: #6b7280 !important;
+}
+
+/* Desktop overflow constraints */
+#__next {
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Ensure absolutely positioned elements respect container boundaries */
+.absolute {
+  position: absolute;
+}
+
+/* Prevent any element from going outside viewport */
+* {
+  box-sizing: border-box;
+}
+
+/* Additional overflow constraints for desktop */
+.desktop-container {
+  overflow: hidden !important;
+  position: relative;
+}
+
+/* Zoom utility classes - apply directly to components */
+.zoom-component {
+  /* Base class for zoomable components */
+  transform-origin: top left;
+  transition: transform 0.1s ease-out;
+}
+
+.zoom-component[data-zoom="true"] {
+  /* Apply zoom when data-zoom attribute is true */
+  transform: scale(var(--zoom-scale, 1));
+}
+
+.zoom-text {
+  /* For text that should scale with zoom */
+  font-size: calc(1rem * var(--zoom-scale, 1));
+}
+
+.zoom-spacing {
+  /* For spacing that should scale with zoom */
+  padding: calc(1rem * var(--zoom-scale, 1));
+  margin: calc(1rem * var(--zoom-scale, 1));
+}
+
+.zoom-size {
+  /* For dimensions that should scale with zoom */
+  width: calc(100% * var(--zoom-scale, 1));
+  height: calc(100% * var(--zoom-scale, 1));
+}
+
+/* Ensure taskbar stays at bottom */
+.taskbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+/* Ensure process windows stay within bounds */
+.process-window {
+  position: absolute;
+  overflow: visible;
 }

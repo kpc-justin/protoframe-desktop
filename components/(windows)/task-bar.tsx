@@ -4,28 +4,28 @@ import React, { useState, useEffect } from "react";
 import { Search, Folder, Settings, Presentation } from "lucide-react";
 import Link from "next/link";
 import { useProcesses } from "@/hooks/useProcesses";
+import { useSettings } from "@/hooks/useSettings";
 import StartMenu from "./start-menu";
 import AudioControl from "@/components/audio-control";
+import {
+  windowsAppRegistry,
+  type WindowsAppId,
+} from "@/components/registry/windows-registry";
 
 interface TaskBarProps {
-  onStartClick: () => void;
-  startActive: boolean;
-  onWindowClick: (id: string) => void;
-  pageName: string;
-  onOpenApp: (appId: string, appName: string) => void;
-  onSearchClick: () => void;
+  pageName?: string;
 }
 
-const TaskBar: React.FC<TaskBarProps> = ({
-  onStartClick,
-  startActive,
-  onWindowClick,
-  pageName,
-  onOpenApp,
-  onSearchClick,
-}) => {
-  const { processes, hasFullscreenWindow, setProcessVisibility, focusProcess } =
-    useProcesses();
+const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
+  const {
+    processes,
+    hasFullscreenWindow,
+    setProcessVisibility,
+    focusProcess,
+    addProcess,
+  } = useProcesses();
+  const { getZoomStyles, zoomFactor } = useSettings();
+
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showStartMenu, setShowStartMenu] = useState(false);
 
@@ -78,7 +78,39 @@ const TaskBar: React.FC<TaskBarProps> = ({
   };
 
   const handleStartMenuOpenApp = (appId: string, appName: string) => {
-    onOpenApp(appId, appName);
+    // Check if app is already open
+    const existingProcess = processes.find((p) => p.id === appId);
+
+    if (existingProcess) {
+      // If minimized, restore it
+      if (existingProcess.visibilityMode === "minimized") {
+        setProcessVisibility(appId, "normal");
+      }
+      // Focus the existing process
+      focusProcess(appId);
+    } else {
+      // Get component from registry
+      const AppComponent = windowsAppRegistry[appId as WindowsAppId];
+
+      if (AppComponent) {
+        const newProcess = {
+          id: appId,
+          title: appName,
+          type: "app" as const,
+          component: <AppComponent processId={appId} />,
+          isFocused: true,
+          visibilityMode: "normal" as const,
+          position: { x: 100, y: 100 },
+          size: { width: 800, height: 600 },
+          defaultSize: { width: 800, height: 600 },
+          defaultPosition: { x: 100, y: 100 },
+        };
+
+        addProcess(newProcess);
+      } else {
+        console.error(`Unknown app ID: ${appId}`);
+      }
+    }
   };
 
   const handleSearchClick = () => {
@@ -124,7 +156,7 @@ const TaskBar: React.FC<TaskBarProps> = ({
       }
     } else {
       // If not open, open it
-      onOpenApp(
+      handleStartMenuOpenApp(
         appId,
         appId === "file-explorer"
           ? "File Explorer"
@@ -169,7 +201,12 @@ const TaskBar: React.FC<TaskBarProps> = ({
   return (
     <>
       <div
-        className={`h-12 bg-[#202020]/85 backdrop-blur-md border-t border-[#303030] flex items-center px-2 text-white relative z-[1000]`}
+        className={`h-12 bg-[#202020]/85 backdrop-blur-md border-t border-[#303030] flex items-center px-2 text-white fixed bottom-0 left-0 right-0 z-[1000] taskbar`}
+        style={{
+          ...getZoomStyles(),
+          transformOrigin: "bottom left",
+          width: `${100 / zoomFactor}vw`,
+        }}
       >
         {/* ProtoFrame Logo - Home Link */}
         <Link

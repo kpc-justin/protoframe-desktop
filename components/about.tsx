@@ -5,6 +5,7 @@ import { Monitor, Zap, Users, Globe } from "lucide-react";
 import Application from "./application";
 import TitleBar from "./title-bar";
 import { useProcesses } from "@/hooks/useProcesses";
+import { useTheme } from "@/hooks/useTheme";
 
 interface AboutProps {
   processId: string;
@@ -35,7 +36,7 @@ function About({ processId }: AboutProps) {
 
   return (
     <Application
-      className="flex flex-col bg-white text-gray-900 overflow-hidden h-full"
+      className="flex flex-col overflow-hidden h-full bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100"
       processId={processId}
       isResizable={true}
     >
@@ -66,13 +67,13 @@ function About({ processId }: AboutProps) {
       {/* Main Content - Expand to fill available space */}
       <div className="flex-1 overflow-auto light-scrollbar min-h-0">
         <div className="p-8 h-full">
-          <div className="max-w-4xl mx-auto space-y-8">
+          <div className="max-w-4xl mx-auto space-y-8 text-gray-900 dark:text-gray-100">
             {/* Overview */}
             <section>
               <h2 className="text-2xl font-semibold mb-4">
                 About ProtoFrame Desktop
               </h2>
-              <p className="text-gray-600 leading-relaxed mb-4">
+              <p className="leading-relaxed mb-4 text-gray-600 dark:text-gray-300">
                 ProtoFrame Desktop is a revolutionary prototyping platform that
                 enables designers and developers to create interactive desktop
                 application prototypes with unprecedented speed and ease. Built
@@ -80,7 +81,7 @@ function About({ processId }: AboutProps) {
                 experience while maintaining the flexibility of web-based
                 development.
               </p>
-              <p className="text-gray-600 leading-relaxed">
+              <p className="leading-relaxed text-gray-600 dark:text-gray-300">
                 Whether you're designing enterprise software, creative tools, or
                 productivity applications, ProtoFrame Desktop gives you the
                 power to bring your ideas to life quickly and share them with
@@ -183,8 +184,8 @@ function About({ processId }: AboutProps) {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-gray-200 p-6 bg-gray-50 flex-shrink-0">
-        <div className="max-w-4xl mx-auto text-center text-sm text-gray-500">
+      <div className="border-t border-gray-200 bg-gray-50 p-6 flex-shrink-0 dark:border-gray-700 dark:bg-gray-800">
+        <div className="max-w-4xl mx-auto text-center text-sm text-gray-500 dark:text-gray-400">
           <p>© 2024 ProtoFrame. Built with ❤️ for designers and developers.</p>
         </div>
       </div>

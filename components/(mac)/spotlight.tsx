@@ -14,11 +14,10 @@ import {
   Settings,
   Globe,
 } from "lucide-react";
+import { useProcesses } from "@/hooks/useProcesses";
+import { useSpotlight } from "@/hooks/useSpotlight";
 
 interface SpotlightSearchProps {
-  onClose: () => void;
-  onNavigate: (path: string, pageName: string) => void;
-  onOpenApp: (appId: string, appName: string) => void;
   isOpen: boolean;
 }
 
@@ -57,15 +56,24 @@ const Input: React.FC<{
 
 Input.displayName = "Input";
 
-export default function SpotlightSearch({
-  onClose,
-  onNavigate,
-  onOpenApp,
-  isOpen,
-}: SpotlightSearchProps) {
+export default function SpotlightSearch({ isOpen }: SpotlightSearchProps) {
+  const { processes, addProcess, focusProcess, setProcessVisibility } =
+    useProcesses();
+  const { setShowSpotlight } = useSpotlight();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isVisible, setIsVisible] = useState(isOpen);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Update visibility when isOpen prop changes
+  useEffect(() => {
+    setIsVisible(isOpen);
+    if (isOpen) {
+      setSearchQuery("");
+      setSelectedIndex(0);
+      setTimeout(() => inputRef.current?.focus(), 100);
+    }
+  }, [isOpen]);
 
   const allApps = [
     {
@@ -122,6 +130,7 @@ export default function SpotlightSearch({
   // Mock files and other content
   const mockContent = [
     {
+      id: "project-notes",
       name: "Project Notes.txt",
       type: "document",
       location: "Desktop",
@@ -129,6 +138,7 @@ export default function SpotlightSearch({
       description: "Text document",
     },
     {
+      id: "wireframe-draft",
       name: "Wireframe Draft.png",
       type: "image",
       location: "Desktop",
@@ -136,6 +146,7 @@ export default function SpotlightSearch({
       description: "PNG image",
     },
     {
+      id: "meeting-summary",
       name: "Meeting Summary.docx",
       type: "document",
       location: "Desktop",
@@ -143,6 +154,7 @@ export default function SpotlightSearch({
       description: "Word document",
     },
     {
+      id: "budget-analysis",
       name: "Budget Analysis.xlsx",
       type: "spreadsheet",
       location: "Desktop",
@@ -150,6 +162,7 @@ export default function SpotlightSearch({
       description: "Excel spreadsheet",
     },
     {
+      id: "ui-mockup",
       name: "UI Mockup.png",
       type: "image",
       location: "Desktop",
@@ -157,6 +170,7 @@ export default function SpotlightSearch({
       description: "PNG image",
     },
     {
+      id: "company-pitch-deck",
       name: "Company Pitch Deck.pptx",
       type: "presentation",
       location: "Documents",
@@ -164,6 +178,7 @@ export default function SpotlightSearch({
       description: "PowerPoint presentation",
     },
     {
+      id: "product-roadmap",
       name: "Product Roadmap.pdf",
       type: "document",
       location: "Documents",
@@ -171,6 +186,7 @@ export default function SpotlightSearch({
       description: "PDF document",
     },
     {
+      id: "user-research",
       name: "User Research.docx",
       type: "document",
       location: "Documents",
@@ -178,6 +194,7 @@ export default function SpotlightSearch({
       description: "Word document",
     },
     {
+      id: "logo-concepts",
       name: "Logo Concepts.png",
       type: "image",
       location: "Pictures",
@@ -185,6 +202,7 @@ export default function SpotlightSearch({
       description: "PNG image",
     },
     {
+      id: "brand-colors",
       name: "Brand Colors.jpg",
       type: "image",
       location: "Pictures",
@@ -192,343 +210,226 @@ export default function SpotlightSearch({
       description: "JPEG image",
     },
     {
+      id: "app-screenshots",
       name: "App Screenshots.png",
       type: "image",
       location: "Pictures",
       icon: "image",
       description: "PNG image",
     },
-    {
-      name: "Team Photo.jpg",
-      type: "image",
-      location: "Pictures",
-      icon: "image",
-      description: "JPEG image",
-    },
-    {
-      name: "Product Demo.mp4",
-      type: "video",
-      location: "Videos",
-      icon: "video",
-      description: "MP4 video",
-    },
-    {
-      name: "Team Meeting.mp4",
-      type: "video",
-      location: "Videos",
-      icon: "video",
-      description: "MP4 video",
-    },
   ];
 
-  // Focus input when opened
-  useEffect(() => {
-    if (isOpen && inputRef.current) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
-    }
-  }, [isOpen]);
+  // Internal handlers
+  const handleClose = () => {
+    setIsVisible(false);
+    // Update context state
+    setShowSpotlight(false);
+  };
 
-  // Reset when opened/closed
-  useEffect(() => {
-    if (isOpen) {
-      setSearchQuery("");
-      setSelectedIndex(0);
-    }
-  }, [isOpen]);
+  const handleNavigate = (path: string, pageName: string) => {
+    // Handle navigation if needed
+    console.log("Navigate to:", path, pageName);
+    handleClose();
+  };
 
-  // Filter and rank results based on search query
-  const searchResults = useMemo(() => {
+  const handleOpenApp = (appId: string, appName: string) => {
+    // Check if app is already open
+    const existingProcess = processes.find((p) => p.id === appId);
+
+    if (existingProcess) {
+      // If minimized, restore it
+      if (existingProcess.visibilityMode === "minimized") {
+        setProcessVisibility(appId, "normal");
+      }
+      // Focus the existing process
+      focusProcess(appId);
+    } else {
+      // Import and create new process dynamically
+      import(`@/components/${appId}`)
+        .then((module) => {
+          const AppComponent = module.default;
+          const newProcess = {
+            id: appId,
+            title: appName,
+            type: "app" as const,
+            component: <AppComponent processId={appId} />,
+            isFocused: true,
+            visibilityMode: "normal" as const,
+            position: { x: 100, y: 100 },
+            size: { width: 800, height: 600 },
+            defaultSize: { width: 800, height: 600 },
+            defaultPosition: { x: 100, y: 100 },
+          };
+
+          addProcess(newProcess);
+        })
+        .catch((error) => {
+          console.error(`Failed to load app ${appId}:`, error);
+        });
+    }
+
+    handleClose();
+  };
+
+  // Filter results based on search query
+  const filteredResults = useMemo(() => {
     if (!searchQuery.trim()) {
-      // Show top apps when no search query
-      return {
-        apps: allApps.slice(0, 6).map((app) => ({ ...app, resultType: "app" })),
-        files: [],
-      };
+      return [...allApps, ...mockContent];
     }
 
     const query = searchQuery.toLowerCase();
-    const results: any[] = [];
+    const appResults = allApps.filter(
+      (app) =>
+        app.name.toLowerCase().includes(query) ||
+        app.description.toLowerCase().includes(query)
+    );
+    const contentResults = mockContent.filter(
+      (item) =>
+        item.name.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query) ||
+        item.location.toLowerCase().includes(query)
+    );
 
-    // Search apps (higher priority)
-    const matchingApps = allApps
-      .filter(
-        (app) =>
-          app.name.toLowerCase().includes(query) ||
-          app.description.toLowerCase().includes(query)
-      )
-      .map((app) => ({ ...app, resultType: "app" }));
-
-    // Search files and content
-    const matchingContent = mockContent
-      .filter(
-        (item) =>
-          item.name.toLowerCase().includes(query) ||
-          item.type.toLowerCase().includes(query) ||
-          item.description.toLowerCase().includes(query)
-      )
-      .map((item) => ({ ...item, resultType: "file" }));
-
-    // Combine results with apps first
-    results.push(...matchingApps);
-    results.push(...matchingContent);
-
-    return {
-      apps: matchingApps.slice(0, 4),
-      files: matchingContent.slice(0, 4),
-    };
+    return [...appResults, ...contentResults];
   }, [searchQuery]);
 
   // Handle keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen) return;
-
-      const totalResults =
-        searchResults.apps.length + searchResults.files.length;
+      if (!isVisible) return;
 
       switch (e.key) {
+        case "Escape":
+          e.preventDefault();
+          handleClose();
+          break;
         case "ArrowDown":
           e.preventDefault();
-          setSelectedIndex((prev) => Math.min(prev + 1, totalResults - 1));
+          setSelectedIndex((prev) =>
+            prev < filteredResults.length - 1 ? prev + 1 : 0
+          );
           break;
         case "ArrowUp":
           e.preventDefault();
-          setSelectedIndex((prev) => Math.max(prev - 1, 0));
+          setSelectedIndex((prev) =>
+            prev > 0 ? prev - 1 : filteredResults.length - 1
+          );
           break;
         case "Enter":
           e.preventDefault();
-          const allResults = [...searchResults.apps, ...searchResults.files];
-          if (allResults[selectedIndex]) {
-            handleResultClick(allResults[selectedIndex]);
+          if (filteredResults[selectedIndex]) {
+            const item = filteredResults[selectedIndex];
+            if (item.type === "app") {
+              handleOpenApp(item.id, item.name);
+            } else {
+              // Handle file/document selection
+              console.log("Selected file:", item.name);
+            }
           }
-          break;
-        case "Escape":
-          e.preventDefault();
-          onClose();
           break;
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, searchResults, selectedIndex, onClose]);
+  }, [isVisible, filteredResults, selectedIndex]);
 
-  // Reset selected index when results change
+  // Reset selected index when search query changes
   useEffect(() => {
     setSelectedIndex(0);
-  }, [searchResults]);
+  }, [searchQuery]);
 
-  const getIcon = (iconName: string, size = "h-6 w-6") => {
-    const iconClass = `${size} text-gray-400`;
-
-    switch (iconName) {
-      case "info":
-        return <Info className={iconClass} />;
-      case "folder":
-        return <Folder className={iconClass} />;
-      case "image":
-        return <ImageIcon className={iconClass} />;
-      case "presentation":
-        return <MonitorPlay className={iconClass} />;
-      case "user-plus":
-        return <UserPlus className={iconClass} />;
-      case "share":
-        return <Share className={iconClass} />;
-      case "settings":
-        return <Settings className={iconClass} />;
-      case "globe":
-        return <Globe className={iconClass} />;
-      case "text":
-      case "document":
-        return <FileText className={iconClass} />;
-      case "video":
-        return <File className={iconClass} />;
-      default:
-        return <FileText className={iconClass} />;
-    }
-  };
-
-  const handleResultClick = (result: any) => {
-    if (result.resultType === "app") {
-      onOpenApp(result.id, result.name);
-    } else {
-      // Open finder for files
-      onOpenApp("finder", "Finder");
-    }
-    onClose();
-  };
-
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
-
-  if (!isOpen) return null;
-
-  const allResults = [...searchResults.apps, ...searchResults.files];
-  const isSearching = searchQuery.trim().length > 0;
+  if (!isVisible) return null;
 
   return (
-    <div
-      className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[2500] flex items-start justify-center pt-32"
-      onClick={handleBackdropClick}
-    >
-      <div className="w-[600px] bg-white/95 backdrop-blur-xl rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-start justify-center pt-20 z-[2000]">
+      <div className="w-full max-w-2xl mx-4">
         {/* Search Input */}
-        <div className="p-4 border-b border-gray-200">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-            <Input
-              ref={inputRef}
-              type="text"
-              placeholder="Spotlight Search"
-              className="pl-10 pr-4 py-3 text-lg bg-transparent border-0 focus:ring-0 focus:outline-none placeholder:text-gray-400 text-gray-900"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Input
+            ref={inputRef}
+            placeholder="Search apps, files, and more..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 py-4 text-lg bg-white/10 backdrop-blur-xl border-white/20 text-white placeholder:text-gray-300"
+          />
         </div>
 
         {/* Results */}
-        <div className="max-h-96 overflow-y-auto">
-          {allResults.length > 0 ? (
-            <div className="py-2">
-              {/* App Results */}
-              {searchResults.apps.length > 0 && (
-                <div className="mb-2">
-                  {isSearching && (
-                    <div className="px-4 py-1 text-xs font-medium text-gray-500">
-                      Apps
-                    </div>
-                  )}
-                  {searchResults.apps.map((result, index) => (
-                    <div
-                      key={`app-${result.id}`}
-                      className={`flex items-center px-4 py-3 cursor-pointer transition-colors ${
-                        index === selectedIndex
-                          ? "bg-blue-500 text-white"
-                          : "hover:bg-gray-100 hover:text-gray-900"
-                      }`}
-                      onClick={() => handleResultClick(result)}
-                    >
-                      <div className="mr-3 flex-shrink-0">
-                        {getIcon(result.icon)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div
-                          className={`font-medium truncate ${
-                            index === selectedIndex
-                              ? "text-white"
-                              : "text-gray-900"
-                          }`}
-                        >
-                          {result.name}
-                        </div>
-                        <div
-                          className={`text-sm truncate ${
-                            index === selectedIndex
-                              ? "text-white/80"
-                              : "text-gray-500"
-                          }`}
-                        >
-                          {result.description}
-                        </div>
-                      </div>
-                      <div
-                        className={`text-xs px-2 py-1 rounded ${
-                          index === selectedIndex
-                            ? "bg-white/20 text-white"
-                            : "bg-gray-100 text-gray-500"
-                        }`}
-                      >
-                        App
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+        {filteredResults.length > 0 && (
+          <div className="mt-4 bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 max-h-96 overflow-y-auto">
+            {filteredResults.map((item, index) => {
+              const isSelected = index === selectedIndex;
+              const isApp = item.type === "app";
 
-              {/* File Results */}
-              {searchResults.files.length > 0 && (
-                <div>
-                  {isSearching && (
-                    <div className="px-4 py-1 text-xs font-medium text-gray-500">
-                      Files
-                    </div>
-                  )}
-                  {searchResults.files.map((result, index) => {
-                    const globalIndex = searchResults.apps.length + index;
-                    return (
-                      <div
-                        key={`file-${result.name}-${index}`}
-                        className={`flex items-center px-4 py-3 cursor-pointer transition-colors ${
-                          globalIndex === selectedIndex
-                            ? "bg-blue-500 text-white"
-                            : "hover:bg-gray-100 hover:text-gray-900"
-                        }`}
-                        onClick={() => handleResultClick(result)}
-                      >
-                        <div className="mr-3">
-                          {getIcon(result.icon, "h-4 w-4")}
-                        </div>
-                        <div className="flex-1 text-left">
-                          <div
-                            className={`text-sm ${
-                              globalIndex === selectedIndex
-                                ? "text-white"
-                                : "text-gray-900"
-                            }`}
-                          >
-                            {result.name}
-                          </div>
-                          <div
-                            className={`text-xs ${
-                              globalIndex === selectedIndex
-                                ? "text-white/80"
-                                : "text-gray-500"
-                            }`}
-                          >
-                            {result.description} • {result.location}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          ) : searchQuery.trim() ? (
-            <div className="py-8 text-center">
-              <Search className="h-8 w-8 mx-auto mb-2 text-gray-400 opacity-50" />
-              <div className="text-gray-500">No results found</div>
-              <div className="text-sm text-gray-400">
-                Try a different search term
-              </div>
-            </div>
-          ) : (
-            <div className="py-8 text-center">
-              <Search className="h-8 w-8 mx-auto mb-2 text-gray-400 opacity-50" />
-              <div className="text-gray-500">Start typing to search</div>
-              <div className="text-sm text-gray-400">
-                Apps, documents, and more
-              </div>
-            </div>
-          )}
-        </div>
+              return (
+                <div
+                  key={`${item.type}-${item.id || item.name}`}
+                  className={`flex items-center px-4 py-3 cursor-pointer transition-colors ${
+                    isSelected
+                      ? "bg-white/20 border-l-4 border-blue-400"
+                      : "hover:bg-white/5"
+                  }`}
+                  onClick={() => {
+                    if (isApp) {
+                      handleOpenApp(item.id, item.name);
+                    } else {
+                      console.log("Selected file:", item.name);
+                    }
+                  }}
+                >
+                  {/* Icon */}
+                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center mr-3">
+                    {item.icon === "info" && <Info className="h-4 w-4" />}
+                    {item.icon === "folder" && <Folder className="h-4 w-4" />}
+                    {item.icon === "image" && <ImageIcon className="h-4 w-4" />}
+                    {item.icon === "presentation" && (
+                      <MonitorPlay className="h-4 w-4" />
+                    )}
+                    {item.icon === "user-plus" && (
+                      <UserPlus className="h-4 w-4" />
+                    )}
+                    {item.icon === "share" && <Share className="h-4 w-4" />}
+                    {item.icon === "settings" && (
+                      <Settings className="h-4 w-4" />
+                    )}
+                    {item.icon === "text" && <FileText className="h-4 w-4" />}
+                    {item.icon === "document" && <File className="h-4 w-4" />}
+                  </div>
 
-        {/* Footer hint */}
-        {allResults.length > 0 && (
-          <div className="px-4 py-2 border-t border-gray-200 bg-gray-50/50">
-            <div className="flex items-center justify-between text-xs text-gray-500">
-              <span>↑↓ to navigate</span>
-              <span>↵ to select</span>
-              <span>⌘Space to close</span>
-            </div>
+                  {/* Content */}
+                  <div className="flex-1">
+                    <div className="font-medium text-white">{item.name}</div>
+                    <div className="text-sm text-gray-300">
+                      {item.description}
+                      {!isApp && "location" in item && ` • ${item.location}`}
+                    </div>
+                  </div>
+
+                  {/* Type indicator */}
+                  <div className="text-xs text-gray-400 uppercase tracking-wide">
+                    {item.type}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
+
+        {/* No results */}
+        {searchQuery.trim() && filteredResults.length === 0 && (
+          <div className="mt-4 text-center text-gray-400">
+            No results found for "{searchQuery}"
+          </div>
+        )}
+
+        {/* Keyboard shortcuts hint */}
+        <div className="mt-4 text-center text-sm text-gray-400">
+          <span className="bg-white/10 px-2 py-1 rounded">↑↓</span> Navigate •{" "}
+          <span className="bg-white/10 px-2 py-1 rounded">Enter</span> Select •{" "}
+          <span className="bg-white/10 px-2 py-1 rounded">Esc</span> Close
+        </div>
       </div>
     </div>
   );

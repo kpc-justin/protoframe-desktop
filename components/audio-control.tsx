@@ -8,12 +8,14 @@ interface AudioControlProps {
   className?: string;
   buttonClassName?: string;
   popupClassName?: string;
+  direction?: "top" | "bottom";
 }
 
 export default function AudioControl({
   className = "",
   buttonClassName = "",
   popupClassName = "",
+  direction = "top",
 }: AudioControlProps) {
   const { hasFullscreenWindow } = useProcesses();
   const [showVolumePopup, setShowVolumePopup] = useState(false);
@@ -24,6 +26,15 @@ export default function AudioControl({
 
   const handleCloseVolumePopup = () => {
     setShowVolumePopup(false);
+  };
+
+  // Determine popup positioning based on direction
+  const getPopupPosition = () => {
+    if (direction === "bottom") {
+      return "absolute top-full right-0 mt-2";
+    }
+    // Default to top
+    return "absolute bottom-full right-0 mb-2";
   };
 
   return (
@@ -37,7 +48,7 @@ export default function AudioControl({
 
       {showVolumePopup && (
         <div
-          className={`absolute bottom-full right-0 mb-2 bg-[#202020] border border-[#303030] rounded-lg p-4 min-w-[200px] z-[1000] ${popupClassName}`}
+          className={`${getPopupPosition()} bg-[#202020] border border-[#303030] rounded-lg p-4 min-w-[200px] z-[1000] ${popupClassName}`}
         >
           <div className="text-sm mb-2 text-white">Volume</div>
           <input
