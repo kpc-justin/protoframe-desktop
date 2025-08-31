@@ -134,18 +134,20 @@ function Share({ processId }: ShareProps) {
       </div>
 
       {/* Main Content - Expand to fill available space */}
-      <div className="flex-1 overflow-auto light-scrollbar min-h-0">
+      <div className="flex-1 overflow-auto modern-scrollbar min-h-0">
         <div className="p-8 h-full">
           <div className="max-w-4xl mx-auto space-y-8">
             {/* Copy Link Section */}
             <section>
-              <h2 className="text-xl font-semibold mb-4">Copy Link</h2>
-              <div className="bg-gray-50 rounded-lg p-6">
+              <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
+                Copy Link
+              </h2>
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
                 <div className="flex items-center space-x-3">
                   <input
                     value={shareUrl}
                     readOnly
-                    className="flex-1 px-4 py-3 text-sm bg-white border border-gray-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="flex-1 px-4 py-3 text-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                   <button
                     onClick={handleCopyLink}
@@ -164,7 +166,7 @@ function Share({ processId }: ShareProps) {
                     )}
                   </button>
                 </div>
-                <p className="text-sm text-gray-600 mt-3">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
                   Anyone with this link can view your prototype
                 </p>
               </div>
@@ -172,43 +174,51 @@ function Share({ processId }: ShareProps) {
 
             {/* Social Media Sharing */}
             <section>
-              <h2 className="text-xl font-semibold mb-4">
+              <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
                 Share on Social Media
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <button
                   onClick={() => handleShare("twitter")}
-                  className="flex flex-col items-center p-6 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200 group"
+                  className="flex flex-col items-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 group"
                 >
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors duration-200">
-                    <Twitter className="h-6 w-6 text-blue-600" />
+                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 dark:group-hover:bg-blue-800/50 transition-colors duration-200">
+                    <Twitter className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                   </div>
-                  <span className="font-medium text-gray-700">Twitter</span>
-                  <span className="text-sm text-gray-500">Share on X</span>
+                  <span className="font-medium text-gray-700 dark:text-gray-300">
+                    Twitter
+                  </span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">
+                    Share on X
+                  </span>
                 </button>
 
                 <button
                   onClick={() => handleShare("facebook")}
-                  className="flex flex-col items-center p-6 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200 group"
+                  className="flex flex-col items-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 group"
                 >
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors duration-200">
-                    <Facebook className="h-6 w-6 text-blue-600" />
+                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 dark:group-hover:bg-blue-800/50 transition-colors duration-200">
+                    <Facebook className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                   </div>
-                  <span className="font-medium text-gray-700">Facebook</span>
-                  <span className="text-sm text-gray-500">
+                  <span className="font-medium text-gray-700 dark:text-gray-300">
+                    Facebook
+                  </span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">
                     Share on Facebook
                   </span>
                 </button>
 
                 <button
                   onClick={() => handleShare("linkedin")}
-                  className="flex flex-col items-center p-6 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200 group"
+                  className="flex flex-col items-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 group"
                 >
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors duration-200">
-                    <Linkedin className="h-6 w-6 text-blue-700" />
+                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 dark:group-hover:bg-blue-800/50 transition-colors duration-200">
+                    <Linkedin className="h-6 w-6 text-blue-700 dark:text-blue-400" />
                   </div>
-                  <span className="font-medium text-gray-700">LinkedIn</span>
-                  <span className="text-sm text-gray-500">
+                  <span className="font-medium text-gray-700 dark:text-gray-300">
+                    LinkedIn
+                  </span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">
                     Share on LinkedIn
                   </span>
                 </button>
@@ -217,20 +227,22 @@ function Share({ processId }: ShareProps) {
 
             {/* Direct Communication */}
             <section>
-              <h2 className="text-xl font-semibold mb-4">Send Directly</h2>
+              <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
+                Send Directly
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
                   onClick={() => handleShare("email")}
-                  className="flex items-center p-6 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200 group"
+                  className="flex items-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 group"
                 >
-                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4 group-hover:bg-green-200 transition-colors duration-200">
-                    <Mail className="h-6 w-6 text-green-600" />
+                  <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mr-4 group-hover:bg-green-200 dark:group-hover:bg-green-800/50 transition-colors duration-200">
+                    <Mail className="h-6 w-6 text-green-600 dark:text-green-400" />
                   </div>
                   <div className="text-left">
-                    <span className="font-medium text-gray-700 block">
+                    <span className="font-medium text-gray-700 dark:text-gray-300 block">
                       Email
                     </span>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
                       Send via email
                     </span>
                   </div>
@@ -238,14 +250,18 @@ function Share({ processId }: ShareProps) {
 
                 <button
                   onClick={() => handleShare("sms")}
-                  className="flex items-center p-6 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200 group"
+                  className="flex items-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 group"
                 >
-                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4 group-hover:bg-purple-200 transition-colors duration-200">
-                    <MessageCircle className="h-6 w-6 text-purple-600" />
+                  <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mr-4 group-hover:bg-purple-200 dark:group-hover:bg-purple-800/50 transition-colors duration-200">
+                    <MessageCircle className="h-6 w-6 text-purple-600 dark:text-purple-400" />
                   </div>
                   <div className="text-left">
-                    <span className="font-medium text-gray-700 block">SMS</span>
-                    <span className="text-sm text-gray-500">Send via text</span>
+                    <span className="font-medium text-gray-700 dark:text-gray-300 block">
+                      SMS
+                    </span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                      Send via text
+                    </span>
                   </div>
                 </button>
               </div>
@@ -253,20 +269,22 @@ function Share({ processId }: ShareProps) {
 
             {/* Additional Options */}
             <section>
-              <h2 className="text-xl font-semibold mb-4">More Options</h2>
+              <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
+                More Options
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
                   onClick={generateQRCode}
-                  className="flex items-center p-6 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200 group"
+                  className="flex items-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 group"
                 >
-                  <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-4 group-hover:bg-orange-200 transition-colors duration-200">
-                    <QrCode className="h-6 w-6 text-orange-600" />
+                  <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center mr-4 group-hover:bg-orange-200 dark:group-hover:bg-orange-800/50 transition-colors duration-200">
+                    <QrCode className="h-6 w-6 text-orange-600 dark:text-orange-400" />
                   </div>
                   <div className="text-left">
-                    <span className="font-medium text-gray-700 block">
+                    <span className="font-medium text-gray-700 dark:text-gray-300 block">
                       QR Code
                     </span>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
                       Generate QR code
                     </span>
                   </div>
@@ -274,16 +292,16 @@ function Share({ processId }: ShareProps) {
 
                 <button
                   onClick={downloadAsImage}
-                  className="flex items-center p-6 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200 group"
+                  className="flex items-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 group"
                 >
-                  <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4 group-hover:bg-red-200 transition-colors duration-200">
-                    <Download className="h-6 w-6 text-red-600" />
+                  <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center mr-4 group-hover:bg-red-200 dark:group-hover:bg-red-800/50 transition-colors duration-200">
+                    <Download className="h-6 w-6 text-red-600 dark:text-red-400" />
                   </div>
                   <div className="text-left">
-                    <span className="font-medium text-gray-700 block">
+                    <span className="font-medium text-gray-700 dark:text-gray-300 block">
                       Save Image
                     </span>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
                       Download shareable image
                     </span>
                   </div>
@@ -293,13 +311,15 @@ function Share({ processId }: ShareProps) {
 
             {/* Share Settings */}
             <section>
-              <h2 className="text-xl font-semibold mb-4">Share Settings</h2>
-              <div className="bg-gray-50 rounded-lg p-6 space-y-4">
+              <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
+                Share Settings
+              </h2>
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-700 font-medium">
+                  <span className="text-gray-700 dark:text-gray-300 font-medium">
                     Link expires:
                   </span>
-                  <select className="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <select className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option>Never</option>
                     <option>1 day</option>
                     <option>1 week</option>
@@ -307,10 +327,10 @@ function Share({ processId }: ShareProps) {
                   </select>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-700 font-medium">
+                  <span className="text-gray-700 dark:text-gray-300 font-medium">
                     Access level:
                   </span>
-                  <select className="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <select className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option>View only</option>
                     <option>Comment</option>
                     <option>Edit</option>
@@ -323,8 +343,8 @@ function Share({ processId }: ShareProps) {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-gray-200 p-6 bg-gray-50 flex-shrink-0">
-        <div className="max-w-4xl mx-auto text-center text-sm text-gray-500">
+      <div className="border-t border-gray-200 dark:border-gray-700 p-6 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
+        <div className="max-w-4xl mx-auto text-center text-sm text-gray-500 dark:text-gray-400">
           <p>
             Share your prototype and get valuable feedback from your team and
             stakeholders.

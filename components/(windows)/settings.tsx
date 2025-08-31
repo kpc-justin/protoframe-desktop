@@ -155,7 +155,7 @@ const Settings = ({ processId }: SettingsProps) => {
       {/* Main Content */}
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <div className="w-64 border-r border-gray-200 bg-gray-50 overflow-y-auto light-scrollbar dark:border-gray-700 dark:bg-gray-800">
+        <div className="w-64 border-r border-gray-200 bg-gray-50 overflow-y-auto modern-scrollbar dark:border-gray-700 dark:bg-gray-800">
           <div className="p-4">
             <div className="relative mb-4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -193,7 +193,7 @@ const Settings = ({ processId }: SettingsProps) => {
         </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 overflow-y-auto p-6 light-scrollbar bg-white dark:bg-gray-900">
+        <div className="flex-1 overflow-y-auto p-6 modern-scrollbar bg-white dark:bg-gray-900">
           {renderContent()}
         </div>
       </div>

@@ -65,7 +65,7 @@ function About({ processId }: AboutProps) {
       </div>
 
       {/* Main Content - Expand to fill available space */}
-      <div className="flex-1 overflow-auto light-scrollbar min-h-0">
+      <div className="flex-1 overflow-auto modern-scrollbar min-h-0">
         <div className="p-8 h-full">
           <div className="max-w-4xl mx-auto space-y-8 text-gray-900 dark:text-gray-100">
             {/* Overview */}
@@ -94,12 +94,14 @@ function About({ processId }: AboutProps) {
               <h2 className="text-2xl font-semibold mb-4">Key Features</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Zap className="h-5 w-5 text-blue-600" />
+                  <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-1">Rapid Prototyping</h3>
-                    <p className="text-gray-600 text-sm">
+                    <h3 className="font-semibold mb-1 text-gray-900 dark:text-gray-100">
+                      Rapid Prototyping
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">
                       Create interactive prototypes in minutes, not hours. Drag,
                       drop, and configure components with ease.
                     </p>
@@ -107,12 +109,14 @@ function About({ processId }: AboutProps) {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Users className="h-5 w-5 text-green-600" />
+                  <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Users className="h-5 w-5 text-green-600 dark:text-green-400" />
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-1">Team Collaboration</h3>
-                    <p className="text-gray-600 text-sm">
+                    <h3 className="font-semibold mb-1 text-gray-900 dark:text-gray-100">
+                      Team Collaboration
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">
                       Share prototypes with your team and stakeholders. Gather
                       feedback and iterate quickly.
                     </p>
@@ -120,12 +124,14 @@ function About({ processId }: AboutProps) {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Monitor className="h-5 w-5 text-purple-600" />
+                  <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Monitor className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-1">Desktop-First Design</h3>
-                    <p className="text-gray-600 text-sm">
+                    <h3 className="font-semibold mb-1 text-gray-900 dark:text-gray-100">
+                      Desktop-First Design
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">
                       Purpose-built for desktop application prototyping with
                       native OS patterns and behaviors.
                     </p>
@@ -133,12 +139,14 @@ function About({ processId }: AboutProps) {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Globe className="h-5 w-5 text-orange-600" />
+                  <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Globe className="h-5 w-5 text-orange-600 dark:text-orange-400" />
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-1">Cross-Platform</h3>
-                    <p className="text-gray-600 text-sm">
+                    <h3 className="font-semibold mb-1 text-gray-900 dark:text-gray-100">
+                      Cross-Platform
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">
                       Run on Windows, macOS, and Linux. Share prototypes that
                       work everywhere.
                     </p>
@@ -152,27 +160,37 @@ function About({ processId }: AboutProps) {
               <h2 className="text-2xl font-semibold mb-4">
                 System Information
               </h2>
-              <div className="bg-gray-50 rounded-lg p-6">
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <span className="font-medium text-gray-700">Version:</span>
-                    <span className="ml-2 text-gray-600">0.2.0</span>
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
+                      Version:
+                    </span>
+                    <span className="ml-2 text-gray-600 dark:text-gray-400">
+                      0.2.0
+                    </span>
                   </div>
                   <div>
-                    <span className="font-medium text-gray-700">Build:</span>
-                    <span className="ml-2 text-gray-600">2025.06.04</span>
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
+                      Build:
+                    </span>
+                    <span className="ml-2 text-gray-600 dark:text-gray-400">
+                      2025.06.04
+                    </span>
                   </div>
                   <div>
-                    <span className="font-medium text-gray-700">Platform:</span>
-                    <span className="ml-2 text-gray-600">
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
+                      Platform:
+                    </span>
+                    <span className="ml-2 text-gray-600 dark:text-gray-400">
                       Desktop Application
                     </span>
                   </div>
                   <div>
-                    <span className="font-medium text-gray-700">
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
                       Architecture:
                     </span>
-                    <span className="ml-2 text-gray-600">
+                    <span className="ml-2 text-gray-600 dark:text-gray-400">
                       Cross-Platform Native
                     </span>
                   </div>

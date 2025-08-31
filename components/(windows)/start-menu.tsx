@@ -43,8 +43,10 @@ const Button: React.FC<{
     "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none";
 
   const variantClasses = {
-    ghost: "hover:bg-white/10 text-white",
-    default: "bg-gray-700 hover:bg-gray-600 text-white",
+    ghost:
+      "hover:bg-gray-200 dark:hover:bg-white/10 text-gray-800 dark:text-white",
+    default:
+      "bg-gray-600 hover:bg-gray-500 dark:bg-gray-700 dark:hover:bg-gray-600 text-white",
   };
 
   const sizeClasses = {
@@ -71,7 +73,7 @@ const Input: React.FC<{
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }> = ({ type = "text", placeholder, className = "", value, onChange }) => {
   const baseClasses =
-    "flex h-10 w-full rounded-md border border-gray-600 bg-gray-800 px-3 py-2 text-sm text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent";
+    "flex h-10 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent";
 
   return (
     <input
@@ -318,7 +320,7 @@ export default function StartMenu({
       className="absolute inset-0 bg-transparent z-[2500]"
       onClick={handleBackdropClick}
     >
-      <div className="absolute bottom-[56px] left-1/2 -translate-x-1/2 w-[650px] bg-[#202020]/90 backdrop-blur-md rounded-lg shadow-lg overflow-hidden text-white flex flex-col max-h-[calc(100vh-3rem)]">
+      <div className="absolute bottom-[56px] left-1/2 -translate-x-1/2 w-[650px] bg-white/90 dark:bg-[#202020]/90 backdrop-blur-md rounded-lg shadow-lg overflow-hidden text-gray-900 dark:text-white flex flex-col max-h-[calc(100vh-3rem)]">
         {/* Fixed Header */}
         <div className="p-6 pb-0 flex-shrink-0">
           <div className="relative">
@@ -326,7 +328,7 @@ export default function StartMenu({
             <Input
               type="text"
               placeholder="Type here to search"
-              className="pl-10 bg-gray-800/80 border-0 text-white placeholder:text-gray-400"
+              className="pl-10 bg-gray-100/80 dark:bg-gray-800/80 border-0 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -344,16 +346,18 @@ export default function StartMenu({
               <>
                 {searchResults.apps.length > 0 && (
                   <div>
-                    <h3 className="text-sm font-medium mb-3">Apps</h3>
+                    <h3 className="text-sm font-medium mb-3 text-gray-900 dark:text-white">
+                      Apps
+                    </h3>
                     <div className="grid grid-cols-2 gap-2">
                       {searchResults.apps.map((app) => (
                         <Button
                           key={app.id}
                           variant="ghost"
-                          className="flex items-center justify-start h-12 rounded-md hover:bg-white/10 px-3"
+                          className="flex items-center justify-start h-12 rounded-md hover:bg-gray-200 dark:hover:bg-white/10 px-3"
                           onClick={() => handleAppClick(app)}
                         >
-                          <div className="bg-gray-700/80 p-1 rounded-md mr-3">
+                          <div className="bg-gray-200 dark:bg-gray-700/80 p-1 rounded-md mr-3">
                             {getIcon(app.icon)}
                           </div>
                           <span className="text-sm">{app.name}</span>
@@ -365,21 +369,23 @@ export default function StartMenu({
 
                 {searchResults.files.length > 0 && (
                   <div>
-                    <h3 className="text-sm font-medium mb-3">Files</h3>
+                    <h3 className="text-sm font-medium mb-3 text-gray-900 dark:text-white">
+                      Files
+                    </h3>
                     <div className="space-y-1">
                       {searchResults.files.map((file, index) => (
                         <Button
                           key={index}
                           variant="ghost"
-                          className="flex items-center justify-start w-full h-10 rounded-md hover:bg-white/10 px-3"
+                          className="flex items-center justify-start w-full h-10 rounded-md hover:bg-gray-200 dark:hover:bg-white/10 px-3"
                           onClick={() => handleFileClick(file)}
                         >
                           <div className="mr-3">{getFileIcon(file.icon)}</div>
                           <div className="flex-1 text-left">
-                            <div className="text-sm text-white">
+                            <div className="text-sm text-gray-900 dark:text-white">
                               {file.name}
                             </div>
-                            <div className="text-xs text-gray-400">
+                            <div className="text-xs text-gray-600 dark:text-gray-400">
                               {file.location}
                             </div>
                           </div>
@@ -392,8 +398,10 @@ export default function StartMenu({
                 {searchResults.apps.length === 0 &&
                   searchResults.files.length === 0 && (
                     <div className="text-center py-8">
-                      <div className="text-gray-400 mb-2">No results found</div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-gray-600 dark:text-gray-400 mb-2">
+                        No results found
+                      </div>
+                      <div className="text-sm text-gray-500 dark:text-gray-500">
                         Try a different search term
                       </div>
                     </div>
@@ -404,7 +412,9 @@ export default function StartMenu({
               <>
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-medium">Featured</h3>
+                    <h3 className="text-sm font-medium text-gray-900 dark:text-white">
+                      Featured
+                    </h3>
                     <Button variant="ghost" size="sm" className="h-6 text-xs">
                       All apps <Pin className="ml-1 h-3 w-3" />
                     </Button>
@@ -415,10 +425,10 @@ export default function StartMenu({
                       <Button
                         key={app.id}
                         variant="ghost"
-                        className="flex flex-col items-center justify-center h-20 rounded-md hover:bg-white/10 space-y-1 p-2"
+                        className="flex flex-col items-center justify-center h-20 rounded-md hover:bg-gray-200 dark:hover:bg-white/10 space-y-1 p-2"
                         onClick={() => handleAppClick(app)}
                       >
-                        <div className="bg-gray-700/80 p-2 rounded-md">
+                        <div className="bg-gray-200 dark:bg-gray-700/80 p-2 rounded-md">
                           {getIcon(app.icon)}
                         </div>
                         <span className="text-xs">{app.name}</span>
@@ -429,7 +439,9 @@ export default function StartMenu({
 
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-medium">System</h3>
+                    <h3 className="text-sm font-medium text-gray-900 dark:text-white">
+                      System
+                    </h3>
                     <Button variant="ghost" size="sm" className="h-6 text-xs">
                       More
                     </Button>
@@ -440,10 +452,10 @@ export default function StartMenu({
                       <Button
                         key={app.id}
                         variant="ghost"
-                        className="flex items-center justify-start h-12 rounded-md hover:bg-white/10 px-3"
+                        className="flex items-center justify-start h-12 rounded-md hover:bg-gray-200 dark:hover:bg-white/10 px-3"
                         onClick={() => handleAppClick(app)}
                       >
-                        <div className="bg-gray-700/80 p-1 rounded-md mr-3">
+                        <div className="bg-gray-200 dark:bg-gray-700/80 p-1 rounded-md mr-3">
                           {getIcon(app.icon)}
                         </div>
                         <span className="text-sm">{app.name}</span>
@@ -457,7 +469,7 @@ export default function StartMenu({
         </div>
 
         {/* Fixed Footer */}
-        <div className="border-t border-gray-600 p-4 flex items-center justify-between flex-shrink-0">
+        <div className="border-t border-gray-300 dark:border-gray-600 p-4 flex items-center justify-between flex-shrink-0">
           <Button variant="ghost" size="sm" className="flex items-center gap-2">
             <div className="bg-blue-500 rounded-full h-8 w-8 flex items-center justify-center text-white">
               <User className="h-5 w-5" />

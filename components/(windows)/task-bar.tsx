@@ -201,7 +201,7 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
   return (
     <>
       <div
-        className={`h-12 bg-[#202020]/85 backdrop-blur-md border-t border-[#303030] flex items-center px-2 text-white fixed bottom-0 left-0 right-0 z-[1000] taskbar`}
+        className={`h-12 bg-gray-200/85 dark:bg-[#202020]/85 backdrop-blur-md border-t border-gray-300 dark:border-[#303030] flex items-center px-2 text-gray-800 dark:text-white fixed bottom-0 left-0 right-0 z-[1000] taskbar`}
         style={{
           ...getZoomStyles(),
           transformOrigin: "bottom left",
@@ -216,7 +216,12 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
           <img
             src="/protoframe-dark.png"
             alt="ProtoFrame"
-            className="h-6 w-auto"
+            className="h-6 w-auto dark:hidden"
+          />
+          <img
+            src="/protoframe-dark.png"
+            alt="ProtoFrame"
+            className="h-6 w-auto hidden dark:block"
           />
         </Link>
 
@@ -224,8 +229,8 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
         <div className="flex-1 flex items-center justify-center gap-1">
           {/* Start Button */}
           <button
-            className={`rounded-md hover:bg-white/20 ${
-              showStartMenu ? "bg-black/10" : ""
+            className={`rounded-md hover:bg-gray-300/50 dark:hover:bg-white/20 ${
+              showStartMenu ? "bg-gray-300/50 dark:bg-black/10" : ""
             } flex items-center justify-center w-8 h-8 transition-colors`}
             onClick={handleStartClick}
           >
@@ -240,7 +245,7 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
 
           {/* Search Button */}
           <button
-            className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
+            className="rounded-md hover:bg-gray-300/50 dark:hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
             onClick={handleSearchClick}
             title="Start Menu (Ctrl+K)"
           >
@@ -248,11 +253,11 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
           </button>
 
           {/* Divider */}
-          <div className="h-6 mx-1 border-r border-gray-500"></div>
+          <div className="h-6 mx-1 border-r border-gray-400 dark:border-gray-500"></div>
 
           {/* File Explorer */}
           <button
-            className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
+            className="rounded-md hover:bg-gray-300/50 dark:hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
             onClick={() => handleDockAppClick("file-explorer")}
           >
             <Folder className="h-5 w-5" />
@@ -260,7 +265,7 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
 
           {/* Settings */}
           <button
-            className="rounded-md hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
+            className="rounded-md hover:bg-gray-300/50 dark:hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
             onClick={() => handleDockAppClick("settings")}
           >
             <Settings className="h-5 w-5" />
@@ -270,7 +275,7 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
           {processes.map((process) => (
             <button
               key={process.id}
-              className="rounded-md hover:bg-white/20 bg-black/5 flex items-center justify-center w-8 h-8 transition-colors"
+              className="rounded-md hover:bg-gray-300/50 dark:hover:bg-white/20 bg-gray-300/30 dark:bg-black/5 flex items-center justify-center w-8 h-8 transition-colors"
               onClick={() => handleWindowClick(process.id)}
               title={process.title}
             >
@@ -287,7 +292,7 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
           <AudioControl buttonClassName="w-8 h-8" />
 
           {/* Clock */}
-          <button className="rounded-md hover:bg-white/20 flex flex-col items-center justify-center px-3 h-8 transition-colors">
+          <button className="rounded-md hover:bg-gray-300/50 dark:hover:bg-white/20 flex flex-col items-center justify-center px-3 h-8 transition-colors">
             <div className="text-xs font-medium leading-none">
               {formatTime(currentTime)}
             </div>

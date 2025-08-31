@@ -13,7 +13,7 @@ import React, {
 export type FontOption = "inter" | "opendyslexic" | "ibm-plex-mono" | "arial";
 
 // Background options
-export type BackgroundOption = string;
+export type BackgroundOption = "default" | "dark" | "light" | string;
 
 // Accent color options
 export type AccentColor =
@@ -31,8 +31,9 @@ export type OSType = "mac" | "windows";
 
 // Visibility modes for processes
 export type VisibilityMode =
-  | "minimized"
   | "normal"
+  | "minimized"
+  | "maximized"
   | "fullscreen"
   | "presentation";
 
@@ -51,11 +52,19 @@ export interface Process {
   defaultPosition: { x: number; y: number };
 }
 
+export type Theme = "light" | "dark" | "system";
+
 interface DesktopContextType {
   // OS type
   osType: OSType;
   setOSType: (os: OSType) => void;
   switchOS: (os: OSType) => void;
+
+  // Theme Management
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  themeOptions: Array<{ value: Theme; label: string; description: string }>;
+  resolvedTheme: "light" | "dark";
 
   // Accessibility Controls
   zoomFactor: number;
@@ -105,103 +114,131 @@ interface DesktopProviderProps {
 export function DesktopProvider({ children }: DesktopProviderProps) {
   const [osType, setOSType] = useState<OSType>("mac");
 
-  // Custom OS switching function that updates process components
-  const switchOS = useCallback(async (newOS: OSType) => {
-    setOSType(newOS);
+  // Theme Management
+  const [theme, setThemeState] = useState<Theme>(() => {
+    // Try to get user preference from localStorage, fallback to "system"
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("userThemePreference");
+      return (saved as Theme) || "system";
+    }
+    return "system";
+  });
 
-    // Update existing processes to use the new OS components
-    setProcesses((prevProcesses) => {
-      return prevProcesses.map((process) => {
-        // Only update system apps that have OS-specific versions
-        if (process.id === "file-explorer" || process.id === "settings") {
-          // Dynamically import the appropriate component for the new OS
-          let newComponent: ReactNode;
-
-          if (newOS === "windows") {
-            if (process.id === "file-explorer") {
-              import("@/components/(windows)/file-explorer").then((module) => {
-                // Update the process with the new component
-                updateProcess(process.id, {
-                  component: React.createElement(module.default, {
-                    processId: process.id,
-                  }),
-                });
-              });
-            } else if (process.id === "settings") {
-              import("@/components/(windows)/settings").then((module) => {
-                updateProcess(process.id, {
-                  component: React.createElement(module.default, {
-                    processId: process.id,
-                  }),
-                });
-              });
-            }
-          } else if (newOS === "mac") {
-            if (process.id === "file-explorer") {
-              import("@/components/(mac)/file-explorer").then((module) => {
-                updateProcess(process.id, {
-                  component: React.createElement(module.default, {
-                    processId: process.id,
-                  }),
-                });
-              });
-            } else if (process.id === "settings") {
-              import("@/components/(mac)/settings").then((module) => {
-                updateProcess(process.id, {
-                  component: React.createElement(module.default, {
-                    processId: process.id,
-                  }),
-                });
-              });
-            }
-          }
+  // Get the actual resolved theme (light or dark)
+  const getResolvedTheme = useCallback(
+    (preference: Theme): "light" | "dark" => {
+      if (preference === "system") {
+        if (typeof window !== "undefined") {
+          const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+          return mediaQuery.matches ? "dark" : "light";
         }
+        return "light";
+      }
+      return preference;
+    },
+    []
+  );
 
-        return process;
-      });
-    });
-  }, []);
+  // Apply theme to document for Tailwind dark: variant
+  const setTheme = useCallback(
+    (preference: Theme) => {
+      setThemeState(preference);
+
+      // Save user preference to localStorage
+      if (typeof window !== "undefined") {
+        localStorage.setItem("userThemePreference", preference);
+      }
+
+      // Get the actual resolved theme and apply it
+      const resolvedTheme = getResolvedTheme(preference);
+      const root = document.documentElement;
+
+      // Store the actual applied theme in localStorage
+      if (typeof window !== "undefined") {
+        localStorage.setItem("theme", resolvedTheme);
+      }
+
+      // Apply the resolved theme
+      root.classList.toggle("dark", resolvedTheme === "dark");
+    },
+    [getResolvedTheme]
+  );
+
+  // Initialize theme and handle system theme changes
+  useEffect(() => {
+    // Apply theme immediately on mount
+    const root = document.documentElement;
+    const resolvedTheme = getResolvedTheme(theme);
+    root.classList.toggle("dark", resolvedTheme === "dark");
+
+    // Listen for system theme changes when using "system" theme
+    if (theme === "system") {
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      const handleChange = () => {
+        const root = document.documentElement;
+        const resolvedTheme = getResolvedTheme(theme);
+        root.classList.toggle("dark", resolvedTheme === "dark");
+
+        // Update localStorage with new resolved theme
+        if (typeof window !== "undefined") {
+          localStorage.setItem("theme", resolvedTheme);
+        }
+      };
+
+      mediaQuery.addEventListener("change", handleChange);
+      return () => mediaQuery.removeEventListener("change", handleChange);
+    }
+  }, [theme, getResolvedTheme]);
+
+  const themeOptions = [
+    {
+      value: "light" as Theme,
+      label: "Light",
+      description: "Bright, clean interface",
+    },
+    { value: "dark" as Theme, label: "Dark", description: "Easy on the eyes" },
+    {
+      value: "system" as Theme,
+      label: "System",
+      description: "Follows system preference",
+    },
+  ];
+
+  // Accessibility Controls
   const [zoomFactor, setZoomFactor] = useState(1);
   const [font, setFont] = useState<FontOption>("inter");
-  const [background, setBackground] = useState<BackgroundOption>(
-    "/space-wallpaper.png"
-  );
+
+  // Background
+  const [background, setBackground] = useState<BackgroundOption>("default");
   const [customBackgroundUrl, setCustomBackgroundUrl] = useState<string | null>(
     "/space-wallpaper.png"
   );
+
+  // Accent Color
   const [accentColor, setAccentColor] = useState<AccentColor>("blue");
+
+  // Spotlight Management
   const [showSpotlight, setShowSpotlight] = useState(false);
+
+  // Process Management
   const [processes, setProcesses] = useState<Process[]>([]);
-  const [nextZIndex, setNextZIndex] = useState(100);
+  const [nextZIndex, setNextZIndex] = useState(1000);
 
-  // Apply font on mount
-  useEffect(() => {
-    loadFont(font);
-  }, []);
+  const getNextZIndex = useCallback(() => {
+    const newZIndex = nextZIndex;
+    setNextZIndex((prev) => prev + 1);
+    return newZIndex;
+  }, [nextZIndex]);
 
-  // Apply zoom factor to document using CSS custom properties
-  useEffect(() => {
-    const root = document.documentElement;
-
-    // Set CSS custom properties for zoom
-    root.style.setProperty("--zoom-factor", zoomFactor.toString());
-    root.style.setProperty("--zoom-scale", `${zoomFactor}`);
-
-    // Zoom is now applied directly to individual components via CSS classes
-    // No container-level scaling needed
-  }, [zoomFactor]);
-
-  // Process management functions
   const addProcess = useCallback(
     (process: Omit<Process, "zIndex">) => {
       const newProcess: Process = {
         ...process,
-        zIndex: nextZIndex,
+        zIndex: getNextZIndex(),
       };
       setProcesses((prev) => [...prev, newProcess]);
-      setNextZIndex((prev) => prev + 1);
     },
-    [nextZIndex]
+    [getNextZIndex]
   );
 
   const removeProcess = useCallback((id: string) => {
@@ -211,31 +248,14 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
   const focusProcess = useCallback(
     (id: string) => {
       setProcesses((prev) =>
-        prev.map((p) => {
-          let newZIndex = p.zIndex;
-
-          if (p.id === id) {
-            // If the app is in fullscreen or presentation mode, keep the appropriate z-index
-            if (p.visibilityMode === "fullscreen") {
-              newZIndex = 2000; // Fullscreen z-index
-            } else if (p.visibilityMode === "presentation") {
-              newZIndex = 3000; // Presentation z-index
-            } else {
-              // Regular apps get next available z-index
-              newZIndex = nextZIndex;
-            }
-          }
-
-          return {
-            ...p,
-            isFocused: p.id === id,
-            zIndex: newZIndex,
-          };
-        })
+        prev.map((p) => ({
+          ...p,
+          isFocused: p.id === id,
+          zIndex: p.id === id ? getNextZIndex() : p.zIndex,
+        }))
       );
-      setNextZIndex((prev) => prev + 1);
     },
-    [nextZIndex]
+    [getNextZIndex]
   );
 
   const setProcessVisibility = useCallback(
@@ -252,7 +272,7 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
                 newZIndex = 0; // Will be hidden with CSS display: none
                 break;
               case "normal":
-                newZIndex = nextZIndex;
+                newZIndex = getNextZIndex();
                 newSize = p.defaultSize;
                 newPosition = p.defaultPosition;
                 break;
@@ -285,10 +305,8 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
           return p;
         })
       );
-      // Increment z-index counter when changing visibility
-      setNextZIndex((prev) => prev + 1);
     },
-    [nextZIndex]
+    [getNextZIndex]
   );
 
   const updateProcess = useCallback((id: string, updates: Partial<Process>) => {
@@ -352,12 +370,6 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     []
   );
 
-  const getNextZIndex = useCallback(() => {
-    const newZIndex = nextZIndex;
-    setNextZIndex((prev) => prev + 1);
-    return newZIndex;
-  }, [nextZIndex]);
-
   const bringWindowIntoView = useCallback((id: string) => {
     setProcesses((prev) =>
       prev.map((p) => {
@@ -410,98 +422,80 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     );
   }, [processes]);
 
+  // Custom OS switching function that updates process components
+  const switchOS = useCallback(
+    async (newOS: OSType) => {
+      setOSType(newOS);
+
+      // Update existing processes to use the new OS components
+      setProcesses((prevProcesses) => {
+        return prevProcesses.map((process) => {
+          // Only update system apps that have OS-specific versions
+          if (process.id === "file-explorer" || process.id === "settings") {
+            // Dynamically import the appropriate component for the new OS
+            let newComponent: ReactNode;
+
+            if (newOS === "windows") {
+              if (process.id === "file-explorer") {
+                import("@/components/(windows)/file-explorer").then(
+                  (module) => {
+                    // Update the process with the new component
+                    updateProcess(process.id, {
+                      component: React.createElement(module.default, {
+                        processId: process.id,
+                      }),
+                    });
+                  }
+                );
+              } else if (process.id === "settings") {
+                import("@/components/(windows)/settings").then((module) => {
+                  updateProcess(process.id, {
+                    component: React.createElement(module.default, {
+                      processId: process.id,
+                    }),
+                  });
+                });
+              }
+            } else if (newOS === "mac") {
+              if (process.id === "file-explorer") {
+                import("@/components/(mac)/file-explorer").then((module) => {
+                  updateProcess(process.id, {
+                    component: React.createElement(module.default, {
+                      processId: process.id,
+                    }),
+                  });
+                });
+              } else if (process.id === "settings") {
+                import("@/components/(mac)/settings").then((module) => {
+                  updateProcess(process.id, {
+                    component: React.createElement(module.default, {
+                      processId: process.id,
+                    }),
+                  });
+                });
+              }
+            }
+          }
+          return process;
+        });
+      });
+    },
+    [updateProcess]
+  );
+
   // Load fonts dynamically
   const loadFont = useCallback((font: FontOption) => {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-
-    switch (font) {
-      case "inter":
-        // Inter is already loaded by Next.js
-        break;
-      case "opendyslexic":
-        // Load OpenDyslexic using @font-face
-        const existingOpenDyslexic =
-          document.querySelector("#opendyslexic-font");
-        if (!existingOpenDyslexic) {
-          const style = document.createElement("style");
-          style.id = "opendyslexic-font";
-          style.textContent = `
-            @font-face {
-              font-family: 'OpenDyslexic';
-              src: url('/OpenDyslexic-Regular.otf') format('opentype');
-              font-weight: normal;
-              font-style: normal;
-            }
-            @font-face {
-              font-family: 'OpenDyslexic';
-              src: url('/OpenDyslexic-Bold.otf') format('opentype');
-              font-weight: bold;
-              font-style: normal;
-            }
-            @font-face {
-              font-family: 'OpenDyslexic';
-              src: url('/OpenDyslexic-Italic.otf') format('opentype');
-              font-weight: normal;
-              font-style: italic;
-            }
-            @font-face {
-              font-family: 'OpenDyslexic';
-              src: url('/OpenDyslexic-BoldItalic.otf') format('opentype');
-              font-weight: bold;
-              font-style: italic;
-            }
-          `;
-          document.head.appendChild(style);
-        }
-        break;
-      case "ibm-plex-mono":
-        // Load IBM Plex Mono from Google Fonts
-        const existingIbmPlex = document.querySelector("#ibm-plex-font");
-        if (!existingIbmPlex) {
-          const link = document.createElement("link");
-          link.id = "ibm-plex-font";
-          link.rel = "stylesheet";
-          link.href =
-            "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap";
-          document.head.appendChild(link);
-        }
-        break;
-      case "arial":
-        // Arial is system font, no need to load
-        break;
-      default:
-        break;
-    }
-
-    // Only append link if we have a href (for external fonts)
-    if (link.href) {
-      link.onerror = () => {
-        console.warn(`Failed to load font: ${font}`);
-        // Fallback to Comic Sans if OpenDyslexic fails
-        if (font === "opendyslexic") {
-          const body = document.body;
-          body.style.fontFamily = "Comic Neue, system-ui, sans-serif";
-          document.documentElement.style.fontFamily =
-            "Comic Neue, system-ui, sans-serif";
-        }
-      };
-      document.head.appendChild(link);
-    }
-
-    // Apply the font to the body element
-    const body = document.body;
-    let fontFamily = "";
+    let fontFamily: string;
 
     switch (font) {
       case "inter":
         fontFamily = "Inter, system-ui, sans-serif";
         break;
       case "opendyslexic":
-        fontFamily = "OpenDyslexic, 'Comic Neue', system-ui, sans-serif";
+        fontFamily = "OpenDyslexic, system-ui, sans-serif";
         break;
       case "ibm-plex-mono":
-        fontFamily = "'IBM Plex Mono', monospace";
+        fontFamily = "IBM Plex Mono, monospace";
         break;
       case "arial":
         fontFamily = "Arial, system-ui, sans-serif";
@@ -510,9 +504,7 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
         fontFamily = "Inter, system-ui, sans-serif";
     }
 
-    body.style.fontFamily = fontFamily;
-
-    // Also apply to html element to ensure it cascades properly
+    const body = document.body;
     document.documentElement.style.fontFamily = fontFamily;
 
     // Force the font on all elements by adding a CSS class
@@ -537,10 +529,31 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     );
   }, []);
 
+  // Apply font on mount
+  useEffect(() => {
+    loadFont(font);
+  }, [font, loadFont]);
+
+  // Apply zoom factor to document using CSS custom properties
+  useEffect(() => {
+    const root = document.documentElement;
+
+    // Set CSS custom properties for zoom
+    root.style.setProperty("--zoom-factor", zoomFactor.toString());
+    root.style.setProperty("--zoom-scale", `${zoomFactor}`);
+
+    // Zoom is now applied directly to individual components via CSS classes
+    // No container-level scaling needed
+  }, [zoomFactor]);
+
   const value: DesktopContextType = {
     osType,
     setOSType,
     switchOS,
+    theme,
+    setTheme,
+    themeOptions,
+    resolvedTheme: getResolvedTheme(theme),
     zoomFactor,
     setZoomFactor,
     font,

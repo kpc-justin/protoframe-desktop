@@ -212,7 +212,7 @@ function WindowsTitleBar({
       {/* Title Bar */}
       <div
         ref={titleBarRef}
-        className={`relative h-8 bg-[#202020] border-b border-[#303030] flex items-center px-4 text-white text-sm select-none ${
+        className={`relative h-8 bg-gray-200 dark:bg-[#202020] border-b border-gray-300 dark:border-[#303030] flex items-center px-4 text-gray-800 dark:text-white text-sm select-none ${
           visibilityMode === "fullscreen" || visibilityMode === "presentation"
             ? "z-[9997] cursor-default"
             : "z-[9998] cursor-move"
@@ -226,7 +226,12 @@ function WindowsTitleBar({
               <img
                 src="/protoframe-dark.png"
                 alt="ProtoFrame"
-                className="h-5 w-auto"
+                className="h-5 w-auto dark:hidden"
+              />
+              <img
+                src="/protoframe-dark.png"
+                alt="ProtoFrame"
+                className="h-5 w-auto hidden dark:block"
               />
             </Link>
           )}
@@ -242,16 +247,18 @@ function WindowsTitleBar({
         {showWindowControls && (
           <div className="flex items-center space-x-1">
             <button
-              className="h-6 w-6 hover:bg-[#404040] flex items-center justify-center transition-colors"
+              className="h-6 w-6 hover:bg-gray-300 dark:hover:bg-[#404040] flex items-center justify-center transition-colors"
               onClick={() =>
                 processId && setProcessVisibility(processId, "minimized")
               }
               title="Minimize"
             >
-              <span className="text-xs text-gray-300">─</span>
+              <span className="text-xs text-gray-600 dark:text-gray-300">
+                ─
+              </span>
             </button>
             <button
-              className="h-6 w-6 hover:bg-[#404040] flex items-center justify-center transition-colors"
+              className="h-6 w-6 hover:bg-gray-300 dark:hover:bg-[#404040] flex items-center justify-center transition-colors"
               onClick={() => {
                 if (processId) {
                   if (visibilityMode === "fullscreen") {
@@ -263,16 +270,18 @@ function WindowsTitleBar({
               }}
               title={visibilityMode === "fullscreen" ? "Restore" : "Maximize"}
             >
-              <span className="text-xs text-gray-300">
+              <span className="text-xs text-gray-600 dark:text-gray-300">
                 {visibilityMode === "fullscreen" ? "❐" : "□"}
               </span>
             </button>
             <button
-              className="h-6 w-6 hover:bg-[#404040] flex items-center justify-center transition-colors"
+              className="h-6 w-6 hover:bg-gray-300 dark:hover:bg-[#404040] flex items-center justify-center transition-colors"
               onClick={onClose}
               title="Close"
             >
-              <span className="text-xs text-gray-300">×</span>
+              <span className="text-xs text-gray-600 dark:text-gray-300">
+                ×
+              </span>
             </button>
           </div>
         )}

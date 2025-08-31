@@ -326,12 +326,14 @@ function PitchDeck({ processId }: PitchDeckProps) {
         />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
               ProtoFrame Company Pitch
             </h2>
-            <p className="text-sm text-gray-600">{slides.length} slides</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {slides.length} slides
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -345,7 +347,7 @@ function PitchDeck({ processId }: PitchDeckProps) {
         </div>
 
         {/* Slide Grid */}
-        <div className="flex-1 overflow-auto p-6 min-h-0">
+        <div className="flex-1 overflow-auto p-6 min-h-0 modern-scrollbar">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {slides.map((slide, index) => (
               <div
@@ -353,7 +355,7 @@ function PitchDeck({ processId }: PitchDeckProps) {
                 className={`aspect-[16/10] rounded-lg overflow-hidden cursor-pointer border-2 transition-all hover:scale-105 ${
                   currentSlide === index
                     ? "border-pink-500 shadow-lg shadow-pink-500/25"
-                    : "border-gray-200 hover:border-purple-400"
+                    : "border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-500"
                 }`}
                 onClick={() => setCurrentSlide(index)}
               >
@@ -373,21 +375,21 @@ function PitchDeck({ processId }: PitchDeckProps) {
         </div>
 
         {/* Footer */}
-        <div className="h-16 border-t border-gray-200 flex items-center justify-between px-6 bg-gray-50 flex-shrink-0">
+        <div className="h-16 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between px-6 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
           <div className="flex items-center space-x-4">
             <button
-              className="px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={handlePrevSlide}
               disabled={currentSlide === 0}
             >
               <ChevronLeft className="h-4 w-4 mr-1 inline" />
               Previous
             </button>
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-gray-600 dark:text-gray-400">
               Slide {currentSlide + 1} of {slides.length}
             </span>
             <button
-              className="px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={handleNextSlide}
               disabled={currentSlide === slides.length - 1}
             >
@@ -396,7 +398,7 @@ function PitchDeck({ processId }: PitchDeckProps) {
             </button>
           </div>
           <button
-            className="px-4 py-2 text-sm border border-purple-400 text-purple-600 hover:bg-purple-50 rounded-md transition-colors"
+            className="px-4 py-2 text-sm border border-purple-400 dark:border-purple-500 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-md transition-colors"
             onClick={startPresentation}
           >
             <Play className="h-4 w-4 mr-1 inline" />

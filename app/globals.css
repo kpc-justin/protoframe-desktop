@@ -76,6 +76,39 @@ body {
   background: #a8a8a8;
 }
 
+/* Unified scrollbar that adapts to theme */
+.modern-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.modern-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.modern-scrollbar::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.modern-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Dark mode scrollbar */
+.dark .modern-scrollbar::-webkit-scrollbar-track {
+  background: #2a2a2a;
+}
+
+.dark .modern-scrollbar::-webkit-scrollbar-thumb {
+  background: #444444;
+}
+
+.dark .modern-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #555555;
+}
+
 /* Custom range slider styling */
 .slider::-webkit-slider-thumb {
   appearance: none;
