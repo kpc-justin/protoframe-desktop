@@ -15,7 +15,6 @@ import {
 import Application from "../application";
 import TitleBar from "../title-bar";
 import { useProcesses } from "@/hooks/useProcesses";
-import { useTheme } from "@/hooks/useTheme";
 import { useSettings } from "@/hooks/useSettings";
 
 // Import section components

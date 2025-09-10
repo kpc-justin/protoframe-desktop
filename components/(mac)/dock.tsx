@@ -1,6 +1,6 @@
 "use client";
 
-import { Folder, Settings, Trash2 } from "lucide-react";
+import { Folder, Settings } from "lucide-react";
 import { useProcesses } from "@/hooks/useProcesses";
 import { useSettings } from "@/hooks/useSettings";
 
@@ -16,7 +16,11 @@ export default function Dock() {
 
   // Dock apps configuration
   const dockApps = [
-    { id: "finder", name: "Finder", icon: <Folder className="h-6 w-6" /> },
+    {
+      id: "file-explorer",
+      name: "File Explorer",
+      icon: <Folder className="h-6 w-6" />,
+    },
     {
       id: "pitch-deck",
       name: "Pitch Deck",
@@ -117,7 +121,7 @@ export default function Dock() {
 
   return (
     <div
-      className={`fixed bottom-4 left-1/2 transform -translate-x-1/2 z-[1000] taskbar`}
+      className={`fixed bottom-4 left-0 right-0 mx-auto z-[1000] taskbar w-fit`}
       style={getZoomStyles()}
     >
       <div className="bg-black/20 backdrop-blur-xl rounded-2xl border border-white/20 px-3 py-2 shadow-2xl">

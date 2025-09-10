@@ -6,9 +6,11 @@ import { useBackground } from "@/hooks/useBackground";
 import { useSpotlight } from "@/hooks/useSpotlight";
 import { useSettings } from "@/hooks/useSettings";
 import SpotlightSearch from "./(mac)/spotlight";
+import { preloadWindowsApps } from "./registry/windows-registry";
 
 import MenuBar from "./(mac)/menu-bar";
 import Dock from "./(mac)/dock";
+import { preloadMacApps } from "./registry/mac-registry";
 
 interface DesktopProps {
   osType: "mac" | "windows";
@@ -25,6 +27,15 @@ export default function Desktop({ osType, children }: DesktopProps) {
   useEffect(() => {
     switchOS(osType);
   }, [osType, switchOS]);
+
+  // Preload Windows apps when Windows OS is selected
+  useEffect(() => {
+    if (osType === "windows") {
+      preloadWindowsApps();
+    } else if (osType === "mac") {
+      preloadMacApps();
+    }
+  }, [osType]);
 
   // Add keyboard shortcut to bring focused window back into view
   useEffect(() => {

@@ -1,15 +1,16 @@
-"use client";
-
-import { useEffect } from "react";
 import Desktop from "@/components/desktop";
 import TaskBar from "@/components/(windows)/task-bar";
-import { preloadWindowsApps } from "@/components/registry/windows-registry";
+import { parseRoute, fetchViewModel } from "@/utils/route-parser";
 
-export default function WindowsPage() {
-  // Preload Windows apps on page render
-  useEffect(() => {
-    preloadWindowsApps();
-  }, []);
+export default async function WindowsPage({
+  params,
+}: {
+  params: Promise<{ segments?: string[] }>;
+}) {
+  const { segments } = await params;
+  const route = parseRoute(segments);
+  const vm = await fetchViewModel(route);
+  if (vm) console.log(vm);
 
   return (
     <Desktop osType="windows">

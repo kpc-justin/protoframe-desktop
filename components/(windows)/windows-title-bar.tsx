@@ -1,5 +1,4 @@
-import React, { useRef, useEffect } from "react";
-import Link from "next/link";
+import React, { useRef } from "react";
 import { useProcesses } from "@/hooks/useProcesses";
 import { VisibilityMode } from "@/context/PFDesktopContext";
 
@@ -221,20 +220,6 @@ function WindowsTitleBar({
       >
         {/* Left side - Logo and Title */}
         <div className="flex items-center space-x-4">
-          {showLogo && (
-            <Link href="/mac" className="hover:opacity-80 transition-opacity">
-              <img
-                src="/protoframe-dark.png"
-                alt="ProtoFrame"
-                className="h-5 w-auto dark:hidden"
-              />
-              <img
-                src="/protoframe-dark.png"
-                alt="ProtoFrame"
-                className="h-5 w-auto hidden dark:block"
-              />
-            </Link>
-          )}
           <span className="font-medium">{title}</span>
         </div>
 

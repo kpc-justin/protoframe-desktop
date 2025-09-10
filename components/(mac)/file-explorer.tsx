@@ -41,7 +41,7 @@ const FileExplorer = ({ processId }: FileExplorerProps) => {
       isResizable={true}
     >
       <TitleBar
-        title="Finder"
+        title="File Explorer"
         onClose={handleClose}
         onPositionChange={handlePositionChange}
         processId={processId}

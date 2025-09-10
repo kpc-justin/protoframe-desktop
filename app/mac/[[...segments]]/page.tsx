@@ -1,16 +1,17 @@
-"use client";
-
-import { useEffect } from "react";
 import Desktop from "@/components/desktop";
 import Menubar from "@/components/(mac)/menu-bar";
 import Dock from "@/components/(mac)/dock";
-import { preloadMacApps } from "@/components/registry/mac-registry";
+import { parseRoute, fetchViewModel } from "@/utils/route-parser";
 
-export default function MacPage() {
-  // Preload macOS apps on page render
-  useEffect(() => {
-    preloadMacApps();
-  }, []);
+export default async function MacPage({
+  params,
+}: {
+  params: Promise<{ segments?: string[] }>;
+}) {
+  const { segments } = await params;
+  const route = parseRoute(segments);
+  const vm = await fetchViewModel(route);
+  if (vm) console.log(vm);
 
   return (
     <Desktop osType="mac">

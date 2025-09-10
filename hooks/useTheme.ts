@@ -1,5 +1,5 @@
-import React, { useContext } from "react";
-import { DesktopContext, Theme } from "@/context/PFDesktopContext";
+import { useContext } from "react";
+import { DesktopContext } from "@/context/PFDesktopContext";
 
 // Hook for accessing theme-related settings from the DesktopContext
 export function useTheme() {

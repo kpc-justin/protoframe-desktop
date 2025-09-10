@@ -2,11 +2,11 @@
 
 import { Search } from "lucide-react";
 import { useEffect } from "react";
-import Link from "next/link";
 import { useProcesses } from "@/hooks/useProcesses";
 import { useSpotlight } from "@/hooks/useSpotlight";
 import { useSettings } from "@/hooks/useSettings";
 import AudioControl from "@/components/audio-control";
+import PlatformSwitchButton from "@/components/platform-switch-button";
 
 interface MenubarProps {
   pageName?: string;
@@ -181,8 +181,8 @@ export default function Menubar({ pageName, appConfigs }: MenubarProps) {
       >
         <div className="flex items-center space-x-6">
           <div className="flex items-center space-x-1">
-            <Link
-              href="/windows"
+            <PlatformSwitchButton
+              targetPlatform="windows"
               className="hover:opacity-80 transition-opacity"
             >
               <img
@@ -190,7 +190,7 @@ export default function Menubar({ pageName, appConfigs }: MenubarProps) {
                 alt="ProtoFrame"
                 className="h-4 w-auto"
               />
-            </Link>
+            </PlatformSwitchButton>
           </div>
           {menuItems.slice(1).map((item, index) => (
             <span key={index}>{item}</span>

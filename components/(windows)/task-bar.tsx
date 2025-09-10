@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Folder, Settings, Presentation } from "lucide-react";
-import Link from "next/link";
+import { Search, Folder, Settings } from "lucide-react";
 import { useProcesses } from "@/hooks/useProcesses";
 import { useSettings } from "@/hooks/useSettings";
 import StartMenu from "./start-menu";
 import AudioControl from "@/components/audio-control";
+import PlatformSwitchButton from "@/components/platform-switch-button";
 import {
   windowsAppRegistry,
   type WindowsAppId,
@@ -208,10 +208,10 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
           width: `${100 / zoomFactor}vw`,
         }}
       >
-        {/* ProtoFrame Logo - Home Link */}
-        <Link
-          href="/mac"
-          className="mr-4 flex items-center hover:opacity-80 transition-opacity"
+        {/* ProtoFrame Logo - Platform Switch */}
+        <PlatformSwitchButton
+          targetPlatform="mac"
+          className="mr-4 flex items-center"
         >
           <img
             src="/protoframe-dark.png"
@@ -223,7 +223,7 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
             alt="ProtoFrame"
             className="h-6 w-auto hidden dark:block"
           />
-        </Link>
+        </PlatformSwitchButton>
 
         {/* Main Controls */}
         <div className="flex-1 flex items-center justify-center gap-1">

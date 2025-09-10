@@ -1,5 +1,4 @@
-import React, { useRef, useEffect } from "react";
-import Link from "next/link";
+import React, { useRef } from "react";
 import { useProcesses } from "@/hooks/useProcesses";
 
 import { VisibilityMode } from "@/context/PFDesktopContext";
@@ -253,18 +252,6 @@ function MacTitleBar({
 
         {/* Center - Logo and Title */}
         <div className="flex-1 flex justify-center items-center space-x-4">
-          {showLogo && (
-            <Link
-              href="/windows"
-              className="hover:opacity-80 transition-opacity"
-            >
-              <img
-                src="/protoframe-dark.png"
-                alt="ProtoFrame"
-                className="h-4 w-auto"
-              />
-            </Link>
-          )}
           <span className="font-medium">{title}</span>
         </div>
 

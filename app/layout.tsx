@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import { DesktopProvider } from "@/context/PFDesktopContext";
 import { FileManagerProvider } from "@/context/FileManagerContext";
 
-const inter = Inter({ subsets: ["latin"] });
-
 export const metadata: Metadata = {
   title: "ProtoFrame Desktop",
-  description: "Desktop application built with Next.js",
+  description: "Rapid prototyping platform for desktop applications",
 };
 
 export default function RootLayout({
@@ -18,7 +15,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body>
         <DesktopProvider>
           <FileManagerProvider>{children}</FileManagerProvider>
         </DesktopProvider>
