@@ -29,6 +29,25 @@ export type AccentColor =
 // OS type
 export type OSType = "mac" | "windows";
 
+// Guided flow step interface
+export interface GuidedFlowStep {
+  title: string;
+  detail: string;
+  icon: string;
+  target?: string; // CSS selector (id or class) to target the element
+  position?: "top" | "bottom" | "left" | "right" | "center"; // Position of tooltip relative to target
+  offset?: { x: number; y: number }; // Custom offset for positioning
+  disabled?: boolean; // Whether this step is disabled (default: false)
+}
+
+// Guided flow state interface
+export interface GuidedFlowState {
+  isActive: boolean;
+  currentStepIndex: number;
+  steps: GuidedFlowStep[];
+  isCompleted: boolean;
+}
+
 // Visibility modes for processes
 export type VisibilityMode =
   | "normal"
@@ -101,6 +120,16 @@ interface DesktopContextType {
 
   // Font loading
   loadFont: (font: FontOption) => void;
+
+  // Guided Flow Management
+  guidedFlow: GuidedFlowState;
+  startGuidedFlow: (steps: GuidedFlowStep[]) => void;
+  setGuidedFlowStep: (stepIndex: number) => void;
+  nextStep: () => void;
+  previousStep: () => void;
+  completeGuidedFlow: () => void;
+  skipGuidedFlow: () => void;
+  resetGuidedFlow: () => void;
 }
 
 export const DesktopContext = createContext<DesktopContextType | undefined>(
@@ -223,6 +252,14 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
   // Process Management
   const [processes, setProcesses] = useState<Process[]>([]);
   const [nextZIndex, setNextZIndex] = useState(1000);
+
+  // Guided Flow Management
+  const [guidedFlow, setGuidedFlow] = useState<GuidedFlowState>({
+    isActive: false,
+    currentStepIndex: 0,
+    steps: [],
+    isCompleted: false,
+  });
 
   const getNextZIndex = useCallback(() => {
     const newZIndex = nextZIndex;
@@ -546,6 +583,76 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     // No container-level scaling needed
   }, [zoomFactor]);
 
+  // Guided Flow Methods
+  const startGuidedFlow = useCallback((steps: GuidedFlowStep[]) => {
+    setGuidedFlow({
+      isActive: true,
+      currentStepIndex: 0,
+      steps,
+      isCompleted: false,
+    });
+  }, []);
+
+  const setGuidedFlowStep = useCallback((stepIndex: number) => {
+    setGuidedFlow((prev) => ({
+      ...prev,
+      currentStepIndex: Math.max(0, Math.min(stepIndex, prev.steps.length - 1)),
+    }));
+  }, []);
+
+  const nextStep = useCallback(() => {
+    setGuidedFlow((prev) => {
+      if (prev.currentStepIndex < prev.steps.length - 1) {
+        return {
+          ...prev,
+          currentStepIndex: prev.currentStepIndex + 1,
+        };
+      } else {
+        return {
+          ...prev,
+          isCompleted: true,
+          isActive: false,
+        };
+      }
+    });
+  }, []);
+
+  const previousStep = useCallback(() => {
+    setGuidedFlow((prev) => {
+      if (prev.currentStepIndex > 0) {
+        return {
+          ...prev,
+          currentStepIndex: prev.currentStepIndex - 1,
+        };
+      }
+      return prev;
+    });
+  }, []);
+
+  const completeGuidedFlow = useCallback(() => {
+    setGuidedFlow((prev) => ({
+      ...prev,
+      isCompleted: true,
+      isActive: false,
+    }));
+  }, []);
+
+  const skipGuidedFlow = useCallback(() => {
+    setGuidedFlow((prev) => ({
+      ...prev,
+      isActive: false,
+    }));
+  }, []);
+
+  const resetGuidedFlow = useCallback(() => {
+    setGuidedFlow({
+      isActive: false,
+      currentStepIndex: 0,
+      steps: [],
+      isCompleted: false,
+    });
+  }, []);
+
   const value: DesktopContextType = {
     osType,
     setOSType,
@@ -578,6 +685,14 @@ export function DesktopProvider({ children }: DesktopProviderProps) {
     bringWindowIntoView,
     hasFullscreenWindow,
     loadFont,
+    guidedFlow,
+    startGuidedFlow,
+    setGuidedFlowStep,
+    nextStep,
+    previousStep,
+    completeGuidedFlow,
+    skipGuidedFlow,
+    resetGuidedFlow,
   };
 
   return (

@@ -7,6 +7,7 @@ import { useSettings } from "@/hooks/useSettings";
 import StartMenu from "./start-menu";
 import AudioControl from "@/components/audio-control";
 import PlatformSwitchButton from "@/components/platform-switch-button";
+import { GuidedFlowTrigger } from "@/components/guided-flow-trigger";
 import {
   windowsAppRegistry,
   type WindowsAppId,
@@ -207,6 +208,7 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
           transformOrigin: "bottom left",
           width: `${100 / zoomFactor}vw`,
         }}
+        data-taskbar
       >
         {/* ProtoFrame Logo - Platform Switch */}
         <PlatformSwitchButton
@@ -233,6 +235,7 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
               showStartMenu ? "bg-gray-300/50 dark:bg-black/10" : ""
             } flex items-center justify-center w-8 h-8 transition-colors`}
             onClick={handleStartClick}
+            data-start-menu
           >
             <div className="w-6 h-6 flex items-center justify-center">
               <img
@@ -271,6 +274,18 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
             <Settings className="h-5 w-5" />
           </button>
 
+          {/* Guided Flow Trigger */}
+          <GuidedFlowTrigger
+            variant="icon"
+            osType="windows"
+            className="rounded-md hover:bg-gray-300/50 dark:hover:bg-white/20 flex items-center justify-center w-8 h-8 transition-colors"
+            data-guided-tour-trigger
+          >
+            <span className="text-sm" title="Take a tour">
+              🎯
+            </span>
+          </GuidedFlowTrigger>
+
           {/* Open Windows */}
           {processes.map((process) => (
             <button
@@ -278,6 +293,7 @@ const TaskBar: React.FC<TaskBarProps> = ({ pageName }) => {
               className="rounded-md hover:bg-gray-300/50 dark:hover:bg-white/20 bg-gray-300/30 dark:bg-black/5 flex items-center justify-center w-8 h-8 transition-colors"
               onClick={() => handleWindowClick(process.id)}
               title={process.title}
+              data-app={process.id}
             >
               <div className="h-5 w-5 flex items-center justify-center">
                 {getWindowIcon(process.id)}

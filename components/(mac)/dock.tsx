@@ -123,6 +123,7 @@ export default function Dock() {
     <div
       className={`fixed bottom-4 left-0 right-0 mx-auto z-[1000] taskbar w-fit`}
       style={getZoomStyles()}
+      data-dock
     >
       <div className="bg-black/20 backdrop-blur-xl rounded-2xl border border-white/20 px-3 py-2 shadow-2xl">
         <div className="flex items-center space-x-2">
@@ -139,6 +140,7 @@ export default function Dock() {
                   isOpen ? "scale-110" : "scale-100"
                 } hover:scale-125`}
                 title={app.name}
+                data-app={app.id}
               >
                 <div
                   className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-200 ${

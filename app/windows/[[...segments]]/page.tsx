@@ -1,5 +1,6 @@
 import Desktop from "@/components/desktop";
 import TaskBar from "@/components/(windows)/task-bar";
+import { GuidedFlowOverlay } from "@/components/guided-flow-overlay";
 import { parseRoute, fetchViewModel } from "@/utils/route-parser";
 
 export default async function WindowsPage({
@@ -24,6 +25,9 @@ export default async function WindowsPage({
 
       {/* Taskbar at Bottom - This stays fixed and unzoomed */}
       <TaskBar pageName="Windows Desktop" />
+
+      {/* Guided Flow Overlay */}
+      <GuidedFlowOverlay osType="windows" />
     </Desktop>
   );
 }

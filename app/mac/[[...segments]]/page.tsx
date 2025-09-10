@@ -1,6 +1,7 @@
 import Desktop from "@/components/desktop";
 import Menubar from "@/components/(mac)/menu-bar";
 import Dock from "@/components/(mac)/dock";
+import { GuidedFlowOverlay } from "@/components/guided-flow-overlay";
 import { parseRoute, fetchViewModel } from "@/utils/route-parser";
 
 export default async function MacPage({
@@ -28,6 +29,9 @@ export default async function MacPage({
         {/* Dock at Bottom */}
         <Dock />
       </div>
+
+      {/* Guided Flow Overlay */}
+      <GuidedFlowOverlay osType="mac" />
     </Desktop>
   );
 }

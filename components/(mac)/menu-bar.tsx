@@ -7,6 +7,7 @@ import { useSpotlight } from "@/hooks/useSpotlight";
 import { useSettings } from "@/hooks/useSettings";
 import AudioControl from "@/components/audio-control";
 import PlatformSwitchButton from "@/components/platform-switch-button";
+import { GuidedFlowTrigger } from "@/components/guided-flow-trigger";
 
 interface MenubarProps {
   pageName?: string;
@@ -178,6 +179,7 @@ export default function Menubar({ pageName, appConfigs }: MenubarProps) {
       <div
         className={`h-6 bg-black/30 backdrop-blur-xl border-b border-white/10 flex items-center px-4 text-white text-sm fixed top-0 left-0 right-0 z-[1000] taskbar zoom-component`}
         data-zoom="true"
+        data-menu-bar
       >
         <div className="flex items-center space-x-6">
           <div className="flex items-center space-x-1">
@@ -207,6 +209,18 @@ export default function Menubar({ pageName, appConfigs }: MenubarProps) {
           >
             <Search className="h-4 w-4" />
           </button>
+
+          {/* Guided Flow Trigger */}
+          <GuidedFlowTrigger
+            variant="icon"
+            osType="mac"
+            className="h-5 w-5 p-0 hover:bg-white/10 rounded flex items-center justify-center"
+            data-guided-tour-trigger
+          >
+            <span className="text-xs" title="Take a tour">
+              🎯
+            </span>
+          </GuidedFlowTrigger>
 
           {/* Volume Control */}
           <AudioControl

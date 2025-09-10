@@ -32,6 +32,7 @@ export default function PlatformSwitchButton({
     <button
       onClick={handlePlatformSwitch}
       className={`hover:opacity-80 transition-opacity ${className}`}
+      data-platform-switch
     >
       {children}
     </button>
